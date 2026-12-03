@@ -97,13 +97,26 @@ static void CheckRSSI(void)
 		uint16_t RSSI;
 		uint16_t Power;
 
-#ifdef ENABLE_SLOWER_RSSI_TIMER
+#if defined(ENABLE_SMOOTH_SMETER)
+		// N8: sample every 40 ms, fast attack / slow release (RSSI in 1/16 steps)
+		static uint16_t Smooth;
+		static uint8_t TextDivider;
+		const uint16_t Target = BK4819_GetRSSI() << 4;
+
+		gVoxRssiUpdateTimer = 40;
+		if (Smooth == 0 || Target > Smooth) {
+			Smooth += (Target - Smooth + 1) / 2;
+		} else {
+			Smooth -= (Smooth - Target) / 6;
+		}
+		RSSI = Smooth >> 4;
+#elif defined(ENABLE_SLOWER_RSSI_TIMER)
 		gVoxRssiUpdateTimer = 500;
+		RSSI = BK4819_GetRSSI();
 #else
 		gVoxRssiUpdateTimer = 100;
-#endif
-
 		RSSI = BK4819_GetRSSI();
+#endif
 
 		//Valid range is 72 - 330
 		if (RSSI < 72) {
@@ -116,6 +129,12 @@ static void CheckRSSI(void)
 #ifdef ENABLE_RX_BAR	
 		UI_DrawBar(Power, gCurrentVfo);
 #endif		
+#ifdef ENABLE_SMOOTH_SMETER
+		if (++TextDivider < 6) {	// dBm / S text 4x per second, the bar 25x
+			return;
+		}
+		TextDivider = 0;
+#endif
 		ConvertRssiToDbm(RSSI);
 #ifdef ENABLE_RX_BAR		
 		UI_DrawRxDBM(gCurrentVfo, false);

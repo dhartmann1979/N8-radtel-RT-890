@@ -24,11 +24,19 @@
 #define N8_YELLOW	COLOR_RGB(31, 53,  1)	// #FFD60A
 #define N8_NIGHT	COLOR_RGB( 1,  8,  9)	// night blue title bars
 
+void UI_DrawN8Splash(void);
+
+#ifdef ENABLE_APRS
+extern bool gAprsPanelDirty;	// the panel area was wiped: redraw it from Task_AprsUi
+
 bool UI_AprsPanelWanted(uint8_t Vfo);
 void UI_AprsDrawPanel(void);
 void Task_AprsUi(void);
 void APRS_ListOpen(void);
 void APRS_ListKey(uint8_t Key);
-void UI_DrawN8Splash(void);
+#else
+	static inline bool UI_AprsPanelWanted(uint8_t Vfo) { (void)Vfo; return false; }
+	static inline void Task_AprsUi(void) {}
+#endif
 
 #endif

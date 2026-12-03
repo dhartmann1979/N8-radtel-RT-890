@@ -82,7 +82,11 @@ void SetDefaultKeyShortcuts(uint8_t IncludeSideKeys) {
 	gExtendedSettings.KeyShortcut[9] = ACTION_PRESET_CHANNEL;	//9 key long
 	gExtendedSettings.KeyShortcut[10] = ACTION_TX_FREQ;			//* key long
 	gExtendedSettings.KeyShortcut[11] = ACTION_LOCK;			//# key long
+	#ifdef ENABLE_APRS
 	gExtendedSettings.KeyShortcut[12] = ACTION_APRS_LIST;		//Menu key long
+#else
+	gExtendedSettings.KeyShortcut[12] = ACTION_DTMF_DECODE;		//Menu key long
+#endif
 	gExtendedSettings.KeyShortcut[13] = ACTION_DUAL_DISPLAY;	//Exit key long
 
 	SETTINGS_SaveGlobals();
@@ -421,6 +425,7 @@ void KeypressAction(uint8_t Action) {
 				break;
 #endif
 
+#ifdef ENABLE_APRS
 			case ACTION_APRS_LIST:
 				if (!gAprsActive) {
 					gExtendedSettings.AprsEnabled = 1;
@@ -429,6 +434,7 @@ void KeypressAction(uint8_t Action) {
 				}
 				APRS_ListOpen();
 				break;
+#endif
 
 #ifdef ENABLE_REGISTER_EDIT
 			case ACTION_REG_EDIT:

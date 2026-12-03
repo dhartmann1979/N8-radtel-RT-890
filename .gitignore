@@ -16,3 +16,4 @@ tools/sim/sim
 tools/sim/out/
 tests/aprs_host/t
 *.ppm
+dist/

@@ -433,8 +433,21 @@ void APRS_ParseFrame(const uint8_t *pFrame, uint16_t Len, APRS_Station_t *pSt)
 		}
 		break;
 
+	case ':':		// message / bulletin ":ADDRESSEE:text" -> "@ADDRESSEE: text"
+		if (pEnd - p >= 10 && p[9] == ':') {
+			uint8_t n = 0;
+
+			pSt->Comment[n++] = '@';
+			for (const uint8_t *q = p; q < p + 9 && *q != ' '; q++) {
+				pSt->Comment[n++] = (char)*q;
+			}
+			pSt->Comment[n++] = ':';
+			pSt->Comment[n++] = ' ';
+			CopyText(p + 10, pEnd, pSt->Comment + n, APRS_COMMENT_LEN - n);
+			return;
+		}
+		// fall through
 	case '>':		// status
-	case ':':		// message / bulletin
 		pRest = p;
 		break;
 
@@ -445,7 +458,7 @@ void APRS_ParseFrame(const uint8_t *pFrame, uint16_t Len, APRS_Station_t *pSt)
 	if (!bPos) {
 		pSt->Lat = APRS_NO_POS;
 		pSt->Lon = APRS_NO_POS;
-		if (pRest > pEnd) {
+		if (pRest != p) {	// unparsable position: show the raw info field
 			pRest = pInfo;
 		}
 	}
@@ -740,7 +753,7 @@ char *APRS_FormatStation(char *p, const APRS_Station_t *pSt, bool bWithComment)
 
 // ---------------------------------------------------------------- BK4819 side
 
-#ifndef APRS_HOST_TEST
+#if !defined(APRS_HOST_TEST) && defined(ENABLE_APRS)
 
 #define IRQ_FSK_RX_SYNC		(1U << 1)
 #define IRQ_FIFO_ALMOST_FULL	(1U << 12)

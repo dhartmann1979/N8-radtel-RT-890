@@ -195,7 +195,11 @@ void UI_DrawActions(uint8_t Index)
 		"Mic Gain    ",
 		"Modulation  ",
 		"Bandwidth   ",
+#ifdef ENABLE_APRS
 		"APRS Liste  ",
+#else
+		"[DISABLED]  ",
+#endif
 	};
 
 	UI_DrawSettingOptionEx(Actions[Index], 12, 0);

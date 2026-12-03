@@ -167,7 +167,6 @@ void UI_DrawMain(bool bSkipStatus)
 		x += (i == 2) ? 16 : 12;
 	}
 	DISPLAY_Fill(56, 57, 52, 53, COLOR_FOREGROUND);
-	DrawSmallText(120, 52, "001", COLOR_FOREGROUND);
 	if (gScreenMode == SCREEN_MAIN) {
 		UI_AprsDrawPanel();
 	}

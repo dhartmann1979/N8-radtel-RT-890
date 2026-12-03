@@ -14,6 +14,7 @@
  *     limitations under the License.
  */
 
+#include "app/aprs.h"
 #include "app/radio.h"
 #include "driver/battery.h"
 #include "helper/dtmf.h"
@@ -23,6 +24,7 @@
 #include "radio/settings.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
+#include "ui/aprs.h"
 #include "ui/main.h"
 #include "ui/vfo.h"
 
@@ -76,6 +78,11 @@ void UI_DrawMain(bool bSkipStatus)
 	if (gRadioMode != RADIO_MODE_RX && gRadioMode != RADIO_MODE_TX) {
 		UI_DrawMainBitmap(true, gSettings.CurrentVfo);
 	}
+#ifdef ENABLE_APRS
+	if (gAprsActive) {
+		gAprsPanelDirty = true;
+	}
+#endif
 	if (gRadioMode == RADIO_MODE_RX && gDTMF_WriteIndex != 0) {
 		gDataDisplay = false;
 		UI_DrawDTMFString();

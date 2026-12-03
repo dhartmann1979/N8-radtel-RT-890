@@ -202,6 +202,16 @@ int main(void)
 		CHECK(s && s->Lat == 52 * 6000 + 942 && s->Lon == 8 * 6000 + 5230 && !strcmp(s->Comment, "Auf dem Heimweg"), "kenwood mic-e %d %d '%s'", s ? s->Lat : 0, s ? s->Lon : 0, s ? s->Comment : "-");
 	}
 
+	// 7d. message and broken position
+	n = Frame(f, "APRS", "DL5XYZ", 0, 0, ":DL1ABC-9 :Hallo Welt{12");
+	Encode(f, n, 0); Feed(&rx);
+	s = Find("DL5XYZ");
+	CHECK(s && !strcmp(s->Comment, "@DL1ABC-9: Hallo Welt{12") && s->Lat == APRS_NO_POS, "message '%s'", s ? s->Comment : "-");
+	n = Frame(f, "APRS", "DL6BAD", 0, 0, "!52xx.00N/00854.92E#kaputt");
+	Encode(f, n, 0); Feed(&rx);
+	s = Find("DL6BAD");
+	CHECK(s && s->Lat == APRS_NO_POS && !strcmp(s->Comment, "!52xx.00N/00854.92E#kaputt"), "broken pos '%s'", s ? s->Comment : "-");
+
 	// 8. table overflow keeps the newest APRS_MAX_STATIONS
 	for (int i = 0; i < 20; i++) {
 		char call[8]; snprintf(call, sizeof call, "DL%dXX", i);

@@ -348,9 +348,11 @@ static void HandlerShort(KEY_t Key)
 	case SCREEN_SETTING:
 		MENU_SettingKeyHandler(Key);
 		break;
+#ifdef ENABLE_APRS
 	case SCREEN_APRS:
 		APRS_ListKey(Key);
 		break;
+#endif
 	default:
 		break;
 	}

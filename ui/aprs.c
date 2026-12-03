@@ -34,6 +34,8 @@
 #include "ui/helper.h"
 #include "ui/main.h"
 
+#ifdef ENABLE_APRS
+
 #define TICKER_MAX	240
 #define TICKER_X0	2
 #define TICKER_W	156
@@ -46,6 +48,7 @@ static uint16_t TickerLen;
 static uint16_t TickerOffset;
 static uint32_t TickerTime;
 static uint32_t InfoTime;
+bool gAprsPanelDirty;
 static uint8_t ListSel;
 static uint8_t ListTop;
 static bool bListDetail;
@@ -456,8 +459,9 @@ void Task_AprsUi(void)
 		return;
 	}
 
-	if (bNew) {
+	if (bNew || gAprsPanelDirty) {
 		gAprsNewData = false;
+		gAprsPanelDirty = false;
 		UI_AprsDrawPanel();
 		TickerTime = Now;
 		InfoTime = Now;
@@ -477,15 +481,35 @@ void Task_AprsUi(void)
 	}
 }
 
+#endif	// ENABLE_APRS
+
 // ---------------------------------------------------------------- boot
+
+static void SplashText(uint8_t X, uint8_t Y, const char *s, uint16_t Fg, uint16_t Bg)
+{
+	gColorForeground = Fg;
+	gColorBackground = Bg;
+	uint8_t n = 0;
+
+	while (s[n]) {
+		n++;
+	}
+	UI_DrawString(X, Y, s, n);
+}
 
 void UI_DrawN8Splash(void)
 {
 	DISPLAY_Fill(0, 159, 0, 96, N8_NIGHT);
 	DISPLAY_Fill(0, 159, 78, 96, N8_BLUE);
-	DrawBig(44, 94, "N8schicht", COLOR_RGB(31, 63, 31), N8_BLUE);
-	DrawBig(44, 66, "N8-RT-890", N8_YELLOW, N8_NIGHT);
+	SplashText(44, 94, "N8schicht", COLOR_RGB(31, 63, 31), N8_BLUE);
+	SplashText(44, 66, "N8-RT-890", N8_YELLOW, N8_NIGHT);
 	DISPLAY_Fill(44, 115, 47, 48, N8_YELLOW);
-	DrawBig(28, 42, "APRS-Empfang", COLOR_RGB(31, 63, 31), N8_NIGHT);
-	DrawSmall(52, 14, "V" N8_VERSION, COLOR_GREY, N8_NIGHT);
+#ifdef ENABLE_APRS
+	SplashText(28, 42, "APRS-Empfang", COLOR_RGB(31, 63, 31), N8_NIGHT);
+#else
+	SplashText(52, 42, "Standard", COLOR_RGB(31, 63, 31), N8_NIGHT);
+#endif
+	SplashText(56, 20, "V" N8_VERSION, COLOR_GREY, N8_NIGHT);
+	gColorForeground = COLOR_FOREGROUND;
+	gColorBackground = COLOR_BACKGROUND;
 }

@@ -81,9 +81,11 @@ static const char Menu[][14] = {
 	"DTMF Display  ",
 	"Personal ID   ",
 	"FM Standby    ",
+#ifdef ENABLE_APRS
 	"APRS Empfang  ",
 	"APRS Standort ",
 	"APRS Signalton",
+#endif
 #ifdef ENABLE_NOAA
 	"NOAA Monitor  ",
 #endif
@@ -192,9 +194,11 @@ static void EnableTextEditor(void)
 	if (gMenuIndex == MENU_CH_NAME) {
 		gCursorPosition = 10;
 	}
+#ifdef ENABLE_APRS
 	if (gMenuIndex == MENU_APRS_QTH) {
 		gCursorPosition = 6;
 	}
+#endif
 	UI_DrawCursor(gCursorPosition, true);
 }
 
@@ -486,6 +490,7 @@ void MENU_AcceptSetting(void)
 		SETTINGS_SaveDeviceName();
 		break;
 
+#ifdef ENABLE_APRS
 	case MENU_APRS_RX:
 		gExtendedSettings.AprsEnabled = gSettingIndex;
 		SETTINGS_SaveGlobals();
@@ -509,6 +514,7 @@ void MENU_AcceptSetting(void)
 		SETTINGS_SaveGlobals();
 		gAprsNewData = true;
 		break;
+#endif
 
 	case MENU_REPEATER_MODE:
 		gSettings.RepeaterMode = (gSettingCurrentValue + gSettingIndex) % gSettingMaxValues;
@@ -914,6 +920,7 @@ void MENU_DrawSetting(void)
 		UI_DrawScanDirection();
 		break;
 
+#ifdef ENABLE_APRS
 	case MENU_APRS_RX:
 		gSettingIndex = gExtendedSettings.AprsEnabled;
 		UI_DrawToggle();
@@ -938,6 +945,7 @@ void MENU_DrawSetting(void)
 		UI_DrawString(4, 48, gBigString, 6);
 		EnableTextEditor();
 		return;
+#endif
 
 	case MENU_PERSONAL_ID:
 		gSettingMaxValues = 1;
@@ -1285,7 +1293,9 @@ void MENU_SettingKeyHandler(uint8_t Key)
 			}
 			if (gMenuIndex == MENU_PERSONAL_ID
 					|| gMenuIndex == MENU_CH_NAME
+#ifdef ENABLE_APRS
 					|| gMenuIndex == MENU_APRS_QTH
+#endif
 					|| gMenuIndex == MENU_CTCSS_DCS
 					|| gMenuIndex == MENU_RX_CTCSS_DCS
 					|| gMenuIndex == MENU_TX_CTCSS_DCS
@@ -1314,7 +1324,9 @@ void MENU_SettingKeyHandler(uint8_t Key)
 		switch (gMenuIndex) {
 		case MENU_PERSONAL_ID:
 		case MENU_CH_NAME:
+#ifdef ENABLE_APRS
 		case MENU_APRS_QTH:
+#endif
 			T9_Editor(Key, EditSize);
 			break;
 

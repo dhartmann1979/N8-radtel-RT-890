@@ -19,6 +19,9 @@
 #include "ui/helper.h"
 #include "ui/version.h"
 
+// Read by the N8 flasher to tell version and variant apart.
+const char gN8Id[] __attribute__((used)) = "N8-RT-890 V" N8_VERSION " " N8_VARIANT;
+
 void UI_DrawVersion(void)
 {
 	char Version[10];
@@ -29,6 +32,7 @@ void UI_DrawVersion(void)
 	}
 	DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 	UI_DrawString(24, 48, "N8-RT-890 V" N8_VERSION, sizeof("N8-RT-890 V" N8_VERSION) - 1);
-	UI_DrawString(24, 24, Version, 10);
+	UI_DrawString(24, 24, N8_VARIANT, sizeof(N8_VARIANT) - 1);
+	UI_DrawString(96, 24, Version, 7);
 }
 

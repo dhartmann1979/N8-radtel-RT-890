@@ -1,5 +1,9 @@
 TARGET = firmware
 N8_VERSION			?= 0.1.0
+# N8-RT-890: APRS receiver with ticker (variant "APRS"); 0 = variant "Standard"
+ENABLE_APRS			?= 1
+# N8-RT-890: fast, smoothed S-meter bar (40 ms, fast attack / slow release)
+ENABLE_SMOOTH_SMETER		?= 1
 
 UART_DEBUG			?= 0
 MOTO_STARTUP_TONE		?= 1
@@ -78,7 +82,9 @@ OBJS += driver/st7735s.o
 OBJS += driver/uart.o
 
 # "App" logic
-OBJS += app/aprs.o
+ifeq ($(ENABLE_APRS),1)
+	OBJS += app/aprs.o
+endif
 OBJS += app/css.o
 OBJS += app/flashlight.o
 ifeq ($(ENABLE_FM_RADIO), 1)
@@ -198,6 +204,14 @@ CFLAGS = -Os -Wall -Werror -mcpu=cortex-m4 -fno-builtin -fshort-enums -fno-delet
 CFLAGS += -DAT32F421C8T7
 CFLAGS += -DPRINTF_INCLUDE_CONFIG_H
 CFLAGS += -DGIT_HASH=\"$(GIT_HASH)\" -DN8_VERSION=\"$(N8_VERSION)\"
+ifeq ($(ENABLE_APRS),1)
+	CFLAGS += -DENABLE_APRS -DN8_VARIANT=\"APRS\"
+else
+	CFLAGS += -DN8_VARIANT=\"Standard\"
+endif
+ifeq ($(ENABLE_SMOOTH_SMETER),1)
+	CFLAGS += -DENABLE_SMOOTH_SMETER
+endif
 LDFLAGS = -mcpu=cortex-m4 -nostartfiles -Wl,-T,firmware.ld
 
 ifeq ($(ENABLE_OPTIMIZED),1)
@@ -321,3 +335,14 @@ driver/mb_ram.o: CFLAGS += -fno-lto
 clean:
 	rm -f $(TARGET).bin $(TARGET)
 	find . \( -name '*.o' -o -name '*.d' \) -not -path './.git/*' -delete
+
+# ---------------------------------------------------------------- N8-RT-890 release
+# Builds both variants for PCB 2.0 into dist/ (plus SHA-256 files).
+.PHONY: release
+release:
+	rm -rf dist && mkdir -p dist
+	$(MAKE) clean && $(MAKE) ENABLE_APRS=1
+	cp firmware.bin dist/N8-RT-890-APRS-PCB2.0.bin
+	$(MAKE) clean && $(MAKE) ENABLE_APRS=0 ENABLE_SPECTRUM_PRESETS=1 ENABLE_VOICE_PROMPT=1
+	cp firmware.bin dist/N8-RT-890-Standard-PCB2.0.bin
+	cd dist && for f in *.bin; do sha256sum $$f > $$f.sha256; done

@@ -55,7 +55,9 @@ typedef struct {
 extern APRS_Station_t gAprsStations[APRS_MAX_STATIONS];
 extern uint8_t gAprsStationCount;
 extern uint16_t gAprsPackets;
+#if defined(ENABLE_APRS) || defined(APRS_HOST_TEST)
 extern bool gAprsActive;
+#endif
 extern bool gAprsNewData;	// set on every decoded packet, cleared by the UI
 
 // --- decoder / parser (also built on the PC for tests) ---
@@ -75,9 +77,17 @@ uint32_t APRS_Now(void);
 uint8_t APRS_StrLen(const char *s);
 
 // --- radio side ---
+#ifdef ENABLE_APRS
 void APRS_Init(void);
 void APRS_Enable(bool bEnable);
 void APRS_Poll(void);
 void Task_APRS(void);
+#else
+	#define gAprsActive false
+	static inline void APRS_Init(void) {}
+	static inline void APRS_Enable(bool bEnable) { (void)bEnable; }
+	static inline void APRS_Poll(void) {}
+	static inline void Task_APRS(void) {}
+#endif
 
 #endif

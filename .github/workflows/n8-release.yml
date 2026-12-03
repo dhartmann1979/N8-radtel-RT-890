@@ -1,0 +1,104 @@
+# N8-RT-890: Firmware (APRS + Standard) und N8-Flasher für Linux, Windows, macOS bauen.
+# Bei jedem Push wird gebaut und getestet; ein Tag v* erzeugt ein GitHub-Release.
+name: N8-RT-890 Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Decoder-Test (PC)
+        run: cc -Wall -Wextra -I. -DAPRS_HOST_TEST -o t tests/aprs_host/test_aprs.c app/aprs.c && ./t
+      - name: Firmware bauen (beide Varianten)
+        run: make release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: dist/
+
+  flasher:
+    needs: firmware
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: Linux
+          - os: windows-latest
+            name: Windows
+          - os: macos-latest
+            name: macOS
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: dist/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller pyserial certifi
+      - name: Protokolltest gegen simuliertes RT-890
+        if: runner.os != 'Windows'
+        run: PYTHON=python sh tests/flasher/test_flasher.sh
+      - name: macOS-Icon
+        if: runner.os == 'macOS'
+        run: |
+          mkdir n8.iconset
+          for s in 16 32 128 256 512; do
+            sips -z $s $s assets/brand/n8-rt-890-512.png --out n8.iconset/icon_${s}x${s}.png
+            sips -z $((s*2)) $((s*2)) assets/brand/n8-rt-890-512.png --out n8.iconset/icon_${s}x${s}@2x.png
+          done
+          iconutil -c icns n8.iconset -o tools/flasher/n8-rt-890.icns
+      - name: Flasher bauen
+        run: pyinstaller --noconfirm tools/flasher/n8-flasher.spec
+      - name: Paket schnüren
+        shell: bash
+        run: |
+          mkdir pkg
+          case "${{ runner.os }}" in
+            Linux)   cp dist/N8-RT-890-Flasher pkg/N8-RT-890-Flasher-Linux-x86_64 ;;
+            Windows) cp dist/N8-RT-890-Flasher.exe pkg/N8-RT-890-Flasher-Windows.exe ;;
+            macOS)   cd dist && ditto -c -k --keepParent N8-RT-890-Flasher.app ../pkg/N8-RT-890-Flasher-macOS.zip ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flasher-${{ matrix.name }}
+          path: pkg/
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [firmware, flasher]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out/
+          merge-multiple: true
+      - name: Prüfsummen und Release-Text
+        run: |
+          cd out
+          for f in N8-RT-890-Flasher-*; do sha256sum "$f" > "$f.sha256"; done
+          cd ..
+          ver="${GITHUB_REF_NAME#v}"
+          awk -v v="## [$ver]" 'index($0,v)==1{p=1;next} /^## \[/{if(p)exit} p' CHANGELOG.md > notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: notes.md
+          files: out/*

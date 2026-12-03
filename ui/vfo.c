@@ -32,10 +32,12 @@ static void DrawBandwidth(bool bIsNarrow, uint8_t Vfo)
 
 void UI_DrawVfo(uint8_t Vfo)
 {
+#ifdef ENABLE_APRS
 	if (UI_AprsPanelWanted(Vfo)) {
-		UI_AprsDrawPanel();
+		gAprsPanelDirty = true;
 		return;
 	}
+#endif
 	UI_DrawName(Vfo, gVfoState[Vfo].Name);
 	gColorForeground = COLOR_FOREGROUND;
 #ifdef ENABLE_SCANLIST_DISPLAY

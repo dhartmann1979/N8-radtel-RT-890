@@ -327,8 +327,7 @@ void UI_DrawRoger(void)
 void UI_DrawVoltage(uint8_t Vfo)
 {
 	if (UI_AprsPanelWanted(Vfo)) {
-		UI_AprsDrawPanel();
-		return;
+		return;	// called every 2 ms while receiving: the APRS task owns this area
 	}
 	if ((gSettings.DualDisplay == 0 && gScreenMode == SCREEN_MAIN)
 #ifdef ENABLE_REGISTER_EDIT
@@ -647,6 +646,10 @@ void UI_DrawRxDBM(uint8_t Vfo, bool Clear)
 void UI_DrawRxSmeter (uint8_t Vfo, bool Clear)
 {
 	uint8_t Y;
+
+	if (UI_AprsPanelWanted(Vfo)) {
+		return;
+	}
 	if (gSettings.DualDisplay == 0) {
 		Y = 72 - (Vfo * 41);
 		gColorForeground = COLOR_BLUE;
