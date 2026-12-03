@@ -77,7 +77,7 @@ uint32_t APRS_Now(void);
 uint8_t APRS_StrLen(const char *s);
 
 // --- radio side ---
-#ifdef ENABLE_APRS
+#if defined(ENABLE_APRS) || defined(APRS_HOST_TEST)
 void APRS_Init(void);
 void APRS_Enable(bool bEnable);
 void APRS_Poll(void);
