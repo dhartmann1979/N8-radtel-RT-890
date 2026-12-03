@@ -181,13 +181,13 @@ typedef struct __attribute__((packed)) {
 	//0x14
 	uint8_t SqMode: 2;
 	uint8_t ScanDelay: 6;
-	//0x15 - N8-RT-890 APRS
+	//0x14 - N8-RT-890 APRS
 	uint8_t AprsMagic;		// 0xA5 once initialised
 	uint8_t AprsEnabled: 1;
 	uint8_t AprsBeep: 1;
 	uint8_t AprsUnused: 6;
 	char AprsLocator[6];	// Maidenhead QTH locator, e.g. "JO42GH"
-	//0x1D...
+	//0x1C...
 } gExtendedSettings_t;
 
 extern Calibration_t gCalibration;
