@@ -14,6 +14,7 @@
  *     limitations under the License.
  */
 
+#include "app/aprs.h"
 #include "app/radio.h"
 #include "driver/bk4819.h"
 #include "driver/delay.h"
@@ -94,6 +95,11 @@ bool DATA_ReceiverCheck(void)
 {
 	uint16_t Result;
 	uint8_t i;
+
+	if (gAprsActive) {
+		APRS_Poll();
+		return false;
+	}
 
 	Result = BK4819_ReadRegister(0x0B);
 	BK4819_WriteRegister(2, 0);

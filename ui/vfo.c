@@ -14,6 +14,7 @@
  *     limitations under the License.
  */
 
+#include "ui/aprs.h"
 #include "app/radio.h"
 #include "misc.h"
 #include "radio/settings.h"
@@ -31,6 +32,10 @@ static void DrawBandwidth(bool bIsNarrow, uint8_t Vfo)
 
 void UI_DrawVfo(uint8_t Vfo)
 {
+	if (UI_AprsPanelWanted(Vfo)) {
+		UI_AprsDrawPanel();
+		return;
+	}
 	UI_DrawName(Vfo, gVfoState[Vfo].Name);
 	gColorForeground = COLOR_FOREGROUND;
 #ifdef ENABLE_SCANLIST_DISPLAY

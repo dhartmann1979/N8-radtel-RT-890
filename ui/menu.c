@@ -195,6 +195,7 @@ void UI_DrawActions(uint8_t Index)
 		"Mic Gain    ",
 		"Modulation  ",
 		"Bandwidth   ",
+		"APRS Liste  ",
 	};
 
 	UI_DrawSettingOptionEx(Actions[Index], 12, 0);

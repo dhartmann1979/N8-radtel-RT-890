@@ -14,6 +14,7 @@
  *     limitations under the License.
  */
 
+#include "ui/aprs.h"
 #include "driver/beep.h"
 #include "driver/delay.h"
 #include "driver/speaker.h"
@@ -77,16 +78,16 @@ void UI_DrawBoot(void)
 		UI_DrawLogo();
 	}
 	PlayStartupTone();
-	if (gSettings.DisplayLabel || gSettings.DisplayVoltage) {
-		DISPLAY_Fill(0, 159, 0, 96, COLOR_BACKGROUND);
-	}
-	if (gSettings.DisplayLabel) {
-		UI_DrawWelcome();
-	}
+	UI_DrawN8Splash();
 	if (gSettings.DisplayVoltage) {
+		gColorBackground = N8_NIGHT;
 		UI_DrawBootVoltage(24, 24);
+		gColorBackground = COLOR_BACKGROUND;
 	}
-	if (gSettings.DisplayLabel || gSettings.DisplayVoltage) {
+	DELAY_WaitMS(900);
+	if (gSettings.DisplayLabel) {
+		DISPLAY_Fill(0, 159, 0, 96, COLOR_BACKGROUND);
+		UI_DrawWelcome();
 		DELAY_WaitMS(600);
 	}
 

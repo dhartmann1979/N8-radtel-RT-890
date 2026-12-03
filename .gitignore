@@ -10,3 +10,9 @@ external/SDK
 compile_commands.json
 tests/mb_host/mb_host_test
 __pycache__/
+
+# N8-RT-890
+tools/sim/sim
+tools/sim/out/
+tests/aprs_host/t
+*.ppm

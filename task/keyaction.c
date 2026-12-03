@@ -14,6 +14,8 @@
  *     limitations under the License.
  */
 
+#include "app/aprs.h"
+#include "ui/aprs.h"
 #include "app/flashlight.h"
 #ifdef ENABLE_FM_RADIO
 	#include "app/fm.h"
@@ -80,7 +82,7 @@ void SetDefaultKeyShortcuts(uint8_t IncludeSideKeys) {
 	gExtendedSettings.KeyShortcut[9] = ACTION_PRESET_CHANNEL;	//9 key long
 	gExtendedSettings.KeyShortcut[10] = ACTION_TX_FREQ;			//* key long
 	gExtendedSettings.KeyShortcut[11] = ACTION_LOCK;			//# key long
-	gExtendedSettings.KeyShortcut[12] = ACTION_DTMF_DECODE;		//Menu key long
+	gExtendedSettings.KeyShortcut[12] = ACTION_APRS_LIST;		//Menu key long
 	gExtendedSettings.KeyShortcut[13] = ACTION_DUAL_DISPLAY;	//Exit key long
 
 	SETTINGS_SaveGlobals();
@@ -418,6 +420,15 @@ void KeypressAction(uint8_t Action) {
 				APP_Spectrum();
 				break;
 #endif
+
+			case ACTION_APRS_LIST:
+				if (!gAprsActive) {
+					gExtendedSettings.AprsEnabled = 1;
+					SETTINGS_SaveGlobals();
+					APRS_Enable(true);
+				}
+				APRS_ListOpen();
+				break;
 
 #ifdef ENABLE_REGISTER_EDIT
 			case ACTION_REG_EDIT:

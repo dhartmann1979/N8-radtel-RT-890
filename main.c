@@ -14,6 +14,8 @@
  *     limitations under the License.
  */
 
+#include "app/aprs.h"
+#include "ui/aprs.h"
 #include <at32f421.h>
 #include "app/radio.h"
 #include "app/uart.h"
@@ -69,6 +71,7 @@ void Main(void)
 	DELAY_WaitMS(200);
 	HARDWARE_Init();
 	RADIO_Init();
+	APRS_Init();
 
 	if (gSettings.DtmfState == DTMF_STATE_KILLED) {
 		DATA_ReceiverInit();
@@ -93,6 +96,8 @@ void Main(void)
 				Task_CheckLockScreen();
 				Task_VoxUpdate();
 				Task_Idle();
+				Task_APRS();
+				Task_AprsUi();
 				Task_CheckBattery();
 #ifdef ENABLE_FM_RADIO
 				Task_CheckScannerFM();

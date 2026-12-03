@@ -35,6 +35,7 @@ enum SCREEN_Mode_t {
 #ifdef ENABLE_NOAA
 	SCREEN_NOAA,
 #endif
+	SCREEN_APRS,
 };
 
 typedef enum SCREEN_Mode_t SCREEN_Mode_t;

@@ -17,6 +17,7 @@
 #include "app/css.h"
 #include "app/radio.h"
 #include "bsp/gpio.h"
+#include "app/aprs.h"
 #include "driver/bk4819.h"
 #include "driver/delay.h"
 #include "driver/pins.h"
@@ -587,6 +588,9 @@ void BK4819_SetToneFrequency(bool Tone2, uint16_t Tone)
 
 void BK4819_EnableFFSK1200(bool bEnable)
 {
+	if (gAprsActive && gRadioMode != RADIO_MODE_TX) {
+		return;	// the APRS receiver owns the FSK engine
+	}
 	if (bEnable) {
 		BK4819_WriteRegister(0x70, 0x00E0);
 		BK4819_WriteRegister(0x72, 0x3065);
@@ -601,6 +605,9 @@ void BK4819_EnableFFSK1200(bool bEnable)
 
 void BK4819_ResetFSK(void)
 {
+	if (gAprsActive && gRadioMode != RADIO_MODE_TX) {
+		return;
+	}
 	BK4819_WriteRegister(0x3F, 0x0000);
 	BK4819_WriteRegister(0x59, 0x0028);
 	//BK4819_WriteRegister(0x30, 0x0000);

@@ -14,6 +14,7 @@
  *     limitations under the License.
  */
 
+#include "app/aprs.h"
 #include <string.h>
 
 #include "app/radio.h"
@@ -90,6 +91,9 @@ static void PlayDTMF(uint8_t Code)
 
 void DTMF_FSK_InitReceive(__attribute__((unused)) uint8_t Unused)
 {
+	if (gAprsActive) {
+		return;	// keep the APRS FSK set-up
+	}
 	BK4819_WriteRegister(0x3F, 0x2800); // Enable Interrupts for DTMF/5TONE Found and FSK RX
 	BK4819_WriteRegister(0x59, 0x4028); // Clear RX FIFO
 	BK4819_WriteRegister(0x59, 0x3028); // Enable FSK Scramble, FSK RX, 2 byte preamble, 4 sync bytes

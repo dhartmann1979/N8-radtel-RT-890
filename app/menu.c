@@ -14,6 +14,8 @@
  *     limitations under the License.
  */
 
+#include <string.h>
+#include "app/aprs.h"
 #include "app/css.h"
 #include "app/menu.h"
 #include "app/radio.h"
@@ -79,6 +81,9 @@ static const char Menu[][14] = {
 	"DTMF Display  ",
 	"Personal ID   ",
 	"FM Standby    ",
+	"APRS Empfang  ",
+	"APRS Standort ",
+	"APRS Signalton",
 #ifdef ENABLE_NOAA
 	"NOAA Monitor  ",
 #endif
@@ -186,6 +191,9 @@ static void EnableTextEditor(void)
 	}
 	if (gMenuIndex == MENU_CH_NAME) {
 		gCursorPosition = 10;
+	}
+	if (gMenuIndex == MENU_APRS_QTH) {
+		gCursorPosition = 6;
 	}
 	UI_DrawCursor(gCursorPosition, true);
 }
@@ -476,6 +484,30 @@ void MENU_AcceptSetting(void)
 			gDeviceName[i] = gBigString[i];
 		}
 		SETTINGS_SaveDeviceName();
+		break;
+
+	case MENU_APRS_RX:
+		gExtendedSettings.AprsEnabled = gSettingIndex;
+		SETTINGS_SaveGlobals();
+		APRS_Enable(gSettingIndex);
+		break;
+
+	case MENU_APRS_BEEP:
+		gExtendedSettings.AprsBeep = gSettingIndex;
+		SETTINGS_SaveGlobals();
+		break;
+
+	case MENU_APRS_QTH:
+		for (i = 0; i < 6; i++) {
+			char c = gBigString[i];
+
+			if (c >= 'a' && c <= 'z') {
+				c -= 32;
+			}
+			gExtendedSettings.AprsLocator[i] = c;
+		}
+		SETTINGS_SaveGlobals();
+		gAprsNewData = true;
 		break;
 
 	case MENU_REPEATER_MODE:
@@ -882,6 +914,31 @@ void MENU_DrawSetting(void)
 		UI_DrawScanDirection();
 		break;
 
+	case MENU_APRS_RX:
+		gSettingIndex = gExtendedSettings.AprsEnabled;
+		UI_DrawToggle();
+		break;
+
+	case MENU_APRS_BEEP:
+		gSettingIndex = gExtendedSettings.AprsBeep;
+		UI_DrawToggle();
+		break;
+
+	case MENU_APRS_QTH:
+		gSettingMaxValues = 1;
+		T9State = 0;
+		EditSize = 6;
+		DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
+		UI_DrawActivateBy();
+		T9WritePos = 6;
+		memset(gBigString, ' ', sizeof(gBigString));
+		for (i = 0; i < 6; i++) {
+			gBigString[i] = gExtendedSettings.AprsLocator[i];
+		}
+		UI_DrawString(4, 48, gBigString, 6);
+		EnableTextEditor();
+		return;
+
 	case MENU_PERSONAL_ID:
 		gSettingMaxValues = 1;
 		T9State = 0;
@@ -1228,6 +1285,7 @@ void MENU_SettingKeyHandler(uint8_t Key)
 			}
 			if (gMenuIndex == MENU_PERSONAL_ID
 					|| gMenuIndex == MENU_CH_NAME
+					|| gMenuIndex == MENU_APRS_QTH
 					|| gMenuIndex == MENU_CTCSS_DCS
 					|| gMenuIndex == MENU_RX_CTCSS_DCS
 					|| gMenuIndex == MENU_TX_CTCSS_DCS
@@ -1256,6 +1314,7 @@ void MENU_SettingKeyHandler(uint8_t Key)
 		switch (gMenuIndex) {
 		case MENU_PERSONAL_ID:
 		case MENU_CH_NAME:
+		case MENU_APRS_QTH:
 			T9_Editor(Key, EditSize);
 			break;
 

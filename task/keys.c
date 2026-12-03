@@ -14,6 +14,7 @@
  *     limitations under the License.
  */
 
+#include "ui/aprs.h"
 #include "app/flashlight.h"
 #ifdef ENABLE_FM_RADIO
 	#include "app/fm.h"
@@ -346,6 +347,9 @@ static void HandlerShort(KEY_t Key)
 		break;
 	case SCREEN_SETTING:
 		MENU_SettingKeyHandler(Key);
+		break;
+	case SCREEN_APRS:
+		APRS_ListKey(Key);
 		break;
 	default:
 		break;

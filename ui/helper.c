@@ -14,6 +14,7 @@
  *     limitations under the License.
  */
 
+#include "ui/aprs.h"
 #include "app/css.h"
 #include "app/menu.h"
 #include "app/radio.h"
@@ -325,6 +326,10 @@ void UI_DrawRoger(void)
 
 void UI_DrawVoltage(uint8_t Vfo)
 {
+	if (UI_AprsPanelWanted(Vfo)) {
+		UI_AprsDrawPanel();
+		return;
+	}
 	if ((gSettings.DualDisplay == 0 && gScreenMode == SCREEN_MAIN)
 #ifdef ENABLE_REGISTER_EDIT
 		|| (gScreenMode == SCREEN_REGEDIT)

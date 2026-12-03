@@ -59,6 +59,9 @@ static void Star(void)
 		if (gMenuIndex == MENU_CH_NAME) {
 			UI_DrawString(4, 48, gBigString, 10);
 		}
+		if (gMenuIndex == MENU_APRS_QTH) {
+			UI_DrawString(4, 48, gBigString, 6);
+		}
 	}
 }
 
@@ -118,6 +121,9 @@ static void InsertChar(uint8_t Limit, char c)
 		}
 		if (gMenuIndex == MENU_CH_NAME) {
 			UI_DrawString(4, 48, gBigString, 10);
+		}
+		if (gMenuIndex == MENU_APRS_QTH) {
+			UI_DrawString(4, 48, gBigString, 6);
 		}
 	}
 }

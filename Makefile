@@ -1,11 +1,12 @@
 TARGET = firmware
+N8_VERSION			?= 0.1.0
 
 UART_DEBUG			?= 0
 MOTO_STARTUP_TONE		?= 1
 ENABLE_AM_FIX			?= 1
 ENABLE_ALT_SQUELCH		?= 1
 ENABLE_STATUS_BAR_LINE		?= 0
-ENABLE_NOAA			?= 1
+ENABLE_NOAA			?= 0
 ENABLE_RX_BAR			?= 1
 ENABLE_TX_BAR			?= 1
 ENABLE_SLOWER_RSSI_TIMER	?= 1
@@ -17,7 +18,7 @@ PCB_VER_2_1			?= 0
 
 
 # Spectrum presets - 1.4 kB
-ENABLE_SPECTRUM_PRESETS		?= 1
+ENABLE_SPECTRUM_PRESETS		?= 0
 # FM radio = 2.6 kB
 ENABLE_FM_RADIO			?= 1
 # Register Editor = .5 kB
@@ -25,12 +26,12 @@ ENABLE_REGISTER_EDIT		?= 0
 # Scanlist membership display - 252 B
 ENABLE_SCANLIST_DISPLAY		?= 1
 # Voice prompts (samples stored in the SPI flash) - 1 kB
-ENABLE_VOICE_PROMPT		?= 1
+ENABLE_VOICE_PROMPT		?= 0
 # Multiboot: firmware slots + config banks in the former voice prompt area of the SPI flash.
 # Require disabling voice prompts (obviously), and for size, spectrum presets and NOAA for example.
 ENABLE_MULTIBOOT		?= 0
 # Space saving options
-ENABLE_LTO			?= 0
+ENABLE_LTO			?= 1
 ENABLE_OPTIMIZED		?= 1
 
 ifeq ($(ENABLE_MULTIBOOT), 1)
@@ -77,6 +78,7 @@ OBJS += driver/st7735s.o
 OBJS += driver/uart.o
 
 # "App" logic
+OBJS += app/aprs.o
 OBJS += app/css.o
 OBJS += app/flashlight.o
 ifeq ($(ENABLE_FM_RADIO), 1)
@@ -147,6 +149,7 @@ endif
 OBJS += task/vox.o
 
 # User Interface
+OBJS += ui/aprs.o
 OBJS += ui/boot.o
 OBJS += ui/dialog.o
 OBJS += ui/font.o
@@ -194,7 +197,7 @@ ASFLAGS = -mcpu=cortex-m4
 CFLAGS = -Os -Wall -Werror -mcpu=cortex-m4 -fno-builtin -fshort-enums -fno-delete-null-pointer-checks -std=c2x -MMD
 CFLAGS += -DAT32F421C8T7
 CFLAGS += -DPRINTF_INCLUDE_CONFIG_H
-CFLAGS += -DGIT_HASH=\"$(GIT_HASH)\"
+CFLAGS += -DGIT_HASH=\"$(GIT_HASH)\" -DN8_VERSION=\"$(N8_VERSION)\"
 LDFLAGS = -mcpu=cortex-m4 -nostartfiles -Wl,-T,firmware.ld
 
 ifeq ($(ENABLE_OPTIMIZED),1)
