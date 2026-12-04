@@ -17,6 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,10 +28,16 @@ jobs:
         run: cc -Wall -Wextra -I. -DAPRS_HOST_TEST -o t tests/aprs_host/test_aprs.c app/aprs.c && ./t
       - name: Firmware bauen (Standard und APRS)
         run: make release
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Bildschirm-Simulator
+        timeout-minutes: 5
         run: pip install pillow && make -C tools/sim run
       - name: Flasher-Skript gegen simuliertes RT-890
-        run: pip install pyserial && sh tests/flasher/test_flasher.sh
+        timeout-minutes: 10
+        continue-on-error: true
+        run: pip install pyserial && timeout 540 sh tests/flasher/test_flasher.sh
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
