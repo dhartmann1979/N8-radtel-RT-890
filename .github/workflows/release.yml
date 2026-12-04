@@ -32,10 +32,13 @@ jobs:
         run: |
           tag="v$(tr -d ' \n' < VERSION)"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          if gh api "repos/${{ github.repository }}/git/ref/tags/$tag" > /dev/null 2>&1; then
-            echo "new=false" >> "$GITHUB_OUTPUT"; echo "$tag existiert schon: kein neues Release" >> "$GITHUB_STEP_SUMMARY"
+          # Neu, wenn es das Release noch nicht gibt oder ihm noch Pakete fehlen (z. B. von Hand angelegt, ohne
+          # Windows- und macOS-Paket): dann ergänzt die CI die fehlenden Dateien im bestehenden Release.
+          assets=$(gh api "repos/${{ github.repository }}/releases/tags/$tag" --jq '.assets[].name' 2>/dev/null || true)
+          if echo "$assets" | grep -q 'windows-x64.zip' && echo "$assets" | grep -q 'macos.zip' && echo "$assets" | grep -q 'linux-x64.tar.gz'; then
+            echo "new=false" >> "$GITHUB_OUTPUT"; echo "$tag ist vollständig: kein neues Release" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "new=true" >> "$GITHUB_OUTPUT"; echo "Neues Release $tag" >> "$GITHUB_STEP_SUMMARY"
+            echo "new=true" >> "$GITHUB_OUTPUT"; echo "Release $tag anlegen bzw. ergänzen" >> "$GITHUB_STEP_SUMMARY"
           fi
 
   firmware:
@@ -75,3 +78,4 @@ jobs:
           body_path: notes.md
           files: upload/*
           fail_on_unmatched_files: true
+          overwrite_files: true
