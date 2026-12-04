@@ -15,6 +15,7 @@
  */
 
 #include <string.h>
+#include "ui/n8.h"
 #include "app/aprs.h"
 #include "app/css.h"
 #include "app/menu.h"
@@ -41,95 +42,99 @@
 #include "ui/version.h"
 
 static const char Menu[][14] = {
-	"SQL Level     ",
-	"VFO Step      ",
+	"Schrittweite  ",
 	"Modulation    ",
-	"Bandwidth     ",
-	"TX Power      ",
-	"Repeater Mode ",
+	"Bandbreite    ",
+	"Sendeleistung ",
+	"Relais-Modus  ",
+	"Kanalname     ",
+	"Kanal sichern ",
+	"Kanal loeschen",
 	"CTCSS/DCS     ",
 	"RX CTCSS/DCS  ",
 	"TX CTCSS/DCS  ",
-	"DCS Mute Code ",
-	"DCS Encrypt   ",
+	"DCS-Mutecode  ",
+	"DCS-Verschl.  ",
 	"Scrambler     ",
-	"CH Name       ",
-	"Save CH       ",
-	"Delete CH     ",
-	"Mic Gain      ",
-	"Dual Display  ",
-	"TX Priority   ",
-	"TX Tail Tone  ",
-	"Roger Beep    ",
-	"TOT           ",
-	"PTT Busy Lock ",
-	"VOX Level     ",
-	"VOX Delay     ",
-	"RX Save Mode  ",
-	"Scan Direction",
-	"Scan Delay    ",
-	"Scan Resume   ",
-	"Scan Blink    ",
-	"Squelch Mode  ",
+	"Tail-Ton      ",
+	"Squelch-Stufe ",
+	"Squelch-Modus ",
 	"Squelch RSSI  ",
-	"Squelch Noise ",
+	"Squelch Rausch",
 	"Squelch Glitch",
-	"DTMF Delay    ",
-	"DTMF Interval ",
-	"DTMF Mode     ",
-	"DTMF Select   ",
-	"DTMF Display  ",
-	"Personal ID   ",
-	"FM Standby    ",
+	"TX-Vorrang    ",
+	"Mikrofon      ",
+	"Roger-Ton     ",
+	"Sendezeit max ",
+	"Belegt-Sperre ",
+	"VOX-Pegel     ",
+	"VOX-Verzoeg.  ",
+	"Richtung      ",
+	"Verweilzeit   ",
+	"Fortsetzen    ",
+	"Blinken       ",
+	"Scanliste 1   ",
+	"Scanliste 2   ",
+	"Scanliste 3   ",
+	"Scanliste 4   ",
+	"Scanliste 5   ",
+	"Scanliste 6   ",
+	"Scanliste 7   ",
+	"Scanliste 8   ",
+	"Aktive Liste  ",
+	"Zwei VFOs     ",
+	"N8-Design     ",
+	"Licht-Timer   ",
+	"Startlogo     ",
+	"Start-Spannung",
+	"Starttext     ",
+	"Tastenton     ",
+	"Startton      ",
+#ifdef ENABLE_VOICE_PROMPT
+	"Sprachansage  ",
+#endif
+	"Sperr-Timer   ",
+	"Seite 1 lang  ",
+	"Seite 1 kurz  ",
+	"Seite 2 lang  ",
+	"Seite 2 kurz  ",
+	"Taste 0 lang  ",
+	"Taste 1 lang  ",
+	"Taste 2 lang  ",
+	"Taste 3 lang  ",
+	"Taste 4 lang  ",
+	"Taste 5 lang  ",
+	"Taste 6 lang  ",
+	"Taste 7 lang  ",
+	"Taste 8 lang  ",
+	"Taste 9 lang  ",
+	"Taste * lang  ",
+	"Taste # lang  ",
+	"MENU lang     ",
+	"EXIT lang     ",
+	"Tasten zurueck",
+	"DTMF-Verzoeg. ",
+	"DTMF-Abstand  ",
+	"DTMF-Modus    ",
+	"DTMF-Auswahl  ",
+	"DTMF-Anzeige  ",
+	"Eigene ID     ",
 #ifdef ENABLE_APRS
 	"APRS Empfang  ",
+#endif
+#ifdef ENABLE_APRS
 	"APRS Standort ",
+#endif
+#ifdef ENABLE_APRS
 	"APRS Signalton",
 #endif
+	"Stromsparen   ",
+	"UKW-Standby   ",
 #ifdef ENABLE_NOAA
 	"NOAA Monitor  ",
 #endif
-	"Dark Theme    ",
-	"Screen Timer  ",
-	"Key Lock Timer",
-	"Startup Logo  ",
-	"Startup Volt. ",
-	"Startup Tone  ",
-	"Startup Text  ",
-#ifdef ENABLE_VOICE_PROMPT
-	"Voice Prompt  ",
-#endif
-	"Key Beep      ",
-	"Side 1 Long   ",
-	"Side 1 Short  ",
-	"Side 2 Long   ",
-	"Side 2 Short  ",
-	"Key 0 Long    ",
-	"Key 1 Long    ",
-	"Key 2 Long    ",
-	"Key 3 Long    ",
-	"Key 4 Long    ",
-	"Key 5 Long    ",
-	"Key 6 Long    ",
-	"Key 7 Long    ",
-	"Key 8 Long    ",
-	"Key 9 Long    ",
-	"Key * Long    ",
-	"Key # Long    ",
-	"Key Menu Long ",
-	"Key Exit Long ",
-	"Reset Keys    ",
-	"Initialize    ",
+	"Werksreset    ",
 	"Version       ",
-	"CH In List 1  ",
-	"CH In List 2  ",
-	"CH In List 3  ",
-	"CH In List 4  ",
-	"CH In List 5  ",
-	"CH In List 6  ",
-	"CH In List 7  ",
-	"CH In List 8  ",
-	"List To Scan  ",
 };
 
 static const ChannelInfo_t EmptyChannel = {
@@ -169,17 +174,9 @@ uint8_t gMenuIndex;
 uint8_t gSettingIndex;
 uint8_t gSettingsCount = sizeof(Menu) / sizeof(Menu[0]);
 
-static void DrawMenu(uint8_t Index)
+const char *MENU_Name(uint8_t Index)
 {
-	UI_DrawString(24, 72, Menu[(Index + gSettingsCount - 1) % gSettingsCount], 14);
-	Int2Ascii(((Index + gSettingsCount - 1) % gSettingsCount) + 1, 2);
-	UI_DrawString(140, 72, gShortString, 2);
-	UI_DrawString(24, 48, Menu[Index], 14);
-	Int2Ascii(Index + 1, 2);
-	UI_DrawString(140, 48, gShortString, 2);
-	UI_DrawString(24, 24, Menu[(Index + 1) % gSettingsCount], 14);
-	Int2Ascii(((Index + 1) % gSettingsCount) + 1, 2);
-	UI_DrawString(140, 24, gShortString, 2);
+	return Menu[Index];
 }
 
 static void EnableTextEditor(void)
@@ -204,43 +201,25 @@ static void EnableTextEditor(void)
 
 static void DrawSettingName(uint8_t Index)
 {
-	gColorForeground = COLOR_BLUE;
-	UI_DrawString(24, 72, Menu[Index], 14);
-	Int2Ascii((Index + 1), 2);
-	UI_DrawString(140, 72, gShortString, 2);
-	gColorForeground = COLOR_FOREGROUND;
+	(void)Index;
+	N8_DrawSettingTitle();
 }
 
-static void DrawNewSetting(void)
-{
-	uint8_t Index;
-	uint8_t i;
-
-	Index = 0;
-	for (i = 0; i < 2; i++) {
-		Index = (Index * 10) + gInputBox[i];
-	}
-	gInputBoxWriteIndex = 0;
-	INPUTBOX_Pad(0, 10);
-	UI_DrawSettingArrow(0);
-	if (Index && Index <= gSettingsCount) {
-		gMenuIndex = Index - 1;
-		MENU_Redraw(false);
-	}
-}
-
+// N8 menu: digits open a tile (1..9, 0) or jump to an item of the open group (1..9, 0 = 10).
 static void MENU_Digit(uint8_t Digit)
 {
-	if (gInputBoxWriteIndex == 0) {
-		INPUTBOX_Pad(0, '-');
-	}
-	gInputBox[gInputBoxWriteIndex++] = (char)Digit;
-	gInputBoxWriteIndex %= 2U;
-	UI_DrawMenuPosition(gInputBox);
+	const uint8_t n = Digit ? Digit : 10;
 
-	if (gInputBoxWriteIndex == 0) {
-		DrawNewSetting();
+	if (gN8Grid) {
+		gN8Group = (uint8_t)(n - 1);
+		gN8Grid = false;
+		gMenuIndex = N8_GroupFirst(gN8Group);
+	} else if (N8_GroupFirst(gN8Group) + n - 1 < N8_GroupEnd(gN8Group)) {
+		gMenuIndex = N8_GroupFirst(gN8Group) + n - 1;
+	} else {
+		return;
 	}
+	MENU_Redraw(false);
 }
 
 static void DrawCss(uint8_t CodeType, uint16_t Code)
@@ -1221,13 +1200,22 @@ void MENU_Redraw(bool bClear)
 	gScreenMode = SCREEN_MENU;
 	gSettingIndex = 0;
 	gInputBoxWriteIndex = 0;
-	if (bClear) {
-		DISPLAY_Fill(0, 159, 1, 81, COLOR_BACKGROUND);
-	}
+	(void)bClear;
 	gColorForeground = COLOR_FOREGROUND;
-	UI_DrawSettingArrow(0);
-	DrawMenu(gMenuIndex);
-	MENU_PlayAudio(gMenuIndex);
+	if (gN8Grid) {
+		N8_DrawGrid();
+	} else {
+		gN8Group = N8_GroupOf(gMenuIndex);
+		N8_DrawList();
+		MENU_PlayAudio(gMenuIndex);
+	}
+}
+
+void MENU_Open(void)
+{
+	gN8Grid = true;
+	gN8Group = N8_GroupOf(gMenuIndex);
+	MENU_Redraw(true);
 }
 
 void MENU_KeyHandler(uint8_t Key)
@@ -1241,22 +1229,29 @@ void MENU_KeyHandler(uint8_t Key)
 		break;
 
 	case KEY_MENU:
-		gMenuIndex = (gMenuIndex + gSettingIndex) % gSettingsCount;
-		UI_DrawString(1, 112, "  ", 2);
-		MENU_DrawSetting();
+		if (gN8Grid) {
+			gN8Grid = false;
+			gMenuIndex = N8_GroupFirst(gN8Group);
+			MENU_Redraw(false);
+		} else {
+			MENU_DrawSetting();
+		}
 		BEEP_Play(740, 3, 80);
 		break;
 
 	case KEY_UP:
 	case KEY_DOWN:
-		UI_DrawString(1, 112, "  ", 2);
 		MENU_Next(Key);
-		MENU_PlayAudio((gMenuIndex + gSettingIndex) % gSettingsCount);
 		BEEP_Play(740, 2, 100);
 		break;
 
 	case KEY_EXIT:
-		gMenuIndex = (gMenuIndex + gSettingIndex) % gSettingsCount;
+		if (!gN8Grid) {		// list -> tiles
+			gN8Grid = true;
+			MENU_Redraw(false);
+			BEEP_Play(440, 4, 80);
+			break;
+		}
 		gScreenMode = SCREEN_MAIN;
 		gInputBoxWriteIndex = 0;
 		if (gRadioMode != RADIO_MODE_RX) {
@@ -1273,13 +1268,16 @@ void MENU_KeyHandler(uint8_t Key)
 
 void MENU_Next(uint8_t Key)
 {
-	UI_DrawSettingArrow(0);
-	if (Key == KEY_UP) {
-		gMenuIndex = (gMenuIndex + gSettingsCount - 1) % gSettingsCount;
+	if (gN8Grid) {
+		gN8Group = (Key == KEY_UP) ? (gN8Group + N8_GROUP_COUNT_ - 1) % N8_GROUP_COUNT_ : (gN8Group + 1) % N8_GROUP_COUNT_;
 	} else {
-		gMenuIndex = (gMenuIndex + 1) % gSettingsCount;
+		const uint8_t First = N8_GroupFirst(gN8Group);
+		const uint8_t Count = N8_GroupEnd(gN8Group) - First;
+		const uint8_t i = gMenuIndex - First;
+
+		gMenuIndex = First + ((Key == KEY_UP) ? (i + Count - 1) % Count : (i + 1) % Count);
 	}
-	DrawMenu(gMenuIndex);
+	MENU_Redraw(false);
 }
 
 void MENU_SettingKeyHandler(uint8_t Key)

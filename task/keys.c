@@ -144,7 +144,7 @@ static void MAIN_KeyHandler(KEY_t Key)
 			}
 #endif
 			gFrequencyReverse = false;
-			MENU_Redraw(true);
+			MENU_Open();
 		} else {
 			INPUTBOX_Pad(gInputBoxWriteIndex, 0);
 #ifdef ENABLE_FM_RADIO

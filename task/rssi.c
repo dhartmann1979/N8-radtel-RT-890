@@ -14,6 +14,7 @@
  *     limitations under the License.
  */
 
+#include "ui/n8.h"
 #include "app/css.h"
 #include "app/radio.h"
 #include "driver/bk4819.h"
@@ -98,18 +99,12 @@ static void CheckRSSI(void)
 		uint16_t Power;
 
 #if defined(ENABLE_SMOOTH_SMETER)
-		// N8: sample every 40 ms, fast attack / slow release (RSSI in 1/16 steps)
-		static uint16_t Smooth;
+		// N8: 50 samples per second, the bar moves in sub-pixel steps (ui/n8.c)
 		static uint8_t TextDivider;
-		const uint16_t Target = BK4819_GetRSSI() << 4;
 
-		gVoxRssiUpdateTimer = 40;
-		if (Smooth == 0 || Target > Smooth) {
-			Smooth += (Target - Smooth + 1) / 2;
-		} else {
-			Smooth -= (Smooth - Target) / 6;
-		}
-		RSSI = Smooth >> 4;
+		gVoxRssiUpdateTimer = 20;
+		N8_SmeterSample(BK4819_GetRSSI(), gCurrentVfo);
+		RSSI = N8_SmeterRssi();
 #elif defined(ENABLE_SLOWER_RSSI_TIMER)
 		gVoxRssiUpdateTimer = 500;
 		RSSI = BK4819_GetRSSI();
@@ -126,11 +121,12 @@ static void CheckRSSI(void)
 		} else {
 			Power = ((RSSI-72)*100)/258;
 		}
-#ifdef ENABLE_RX_BAR	
+#if defined(ENABLE_RX_BAR) && !defined(ENABLE_SMOOTH_SMETER)
 		UI_DrawBar(Power, gCurrentVfo);
-#endif		
+#endif
 #ifdef ENABLE_SMOOTH_SMETER
-		if (++TextDivider < 6) {	// dBm / S text 4x per second, the bar 25x
+		(void)Power;
+		if (++TextDivider < 10) {	// dBm / S text 5x per second, the bar 50x
 			return;
 		}
 		TextDivider = 0;

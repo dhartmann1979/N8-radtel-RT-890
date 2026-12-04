@@ -23,6 +23,7 @@
 #include "ui/aprs.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
+#include "ui/n8.h"
 #include "simfont.h"
 
 // ---------------------------------------------------------------- firmware globals
@@ -35,6 +36,7 @@ uint8_t gRadioMode;
 bool gSaveMode, gEnableBlink, gDTMF_InputMode, gFlashlightMode, gFrequencyDetectMode, gDataDisplay;
 IDLE_Mode_t gIdleMode;
 uint32_t gTimeSinceBoot;
+uint8_t gSettingIndex;
 uint16_t VOX_Timer;
 uint8_t gInputBoxWriteIndex;
 FM_Mode_t gFM_Mode;
@@ -137,13 +139,37 @@ static void DrawSmallText(int X, int Y, const char *s, uint16_t Fg)
 	gColorForeground = COLOR_FOREGROUND;
 }
 
-// Stand-in for the stock status bar and the upper VFO (not APRS code).
+// Stand-in for the stock status bar and the upper VFO (not N8 code); logo, rule and S-meter are real.
 static void DrawStatusBarSim(void)
 {
-	DISPLAY_Fill(0, 159, 83, 95, COLOR_BACKGROUND);
+	DISPLAY_Fill(0, 159, 84, 95, COLOR_BACKGROUND);
+	DISPLAY_Fill(0, 159, 83, 83, COLOR_BLUE);
+	N8_DrawStatusLogo();
 	DrawSmallText(109, 86, "8.1V", COLOR_FOREGROUND);
 	DISPLAY_Fill(142, 156, 86, 93, COLOR_GREEN);
 	DISPLAY_Fill(139, 141, 88, 91, COLOR_FOREGROUND);
+}
+
+static void DrawVfoSim(int Vfo, const char *Name, const char *Freq, bool bRx)
+{
+	const int B = Vfo ? 41 : 0;
+
+	DrawText(34, 83 - B, Name, COLOR_FOREGROUND);
+	DrawSmallText(4, 72 - B, bRx ? "RX" : "  ", COLOR_BLUE);
+	DrawSmallText(150, 72 - B, "N", COLOR_FOREGROUND);
+	for (int i = 0, x = 22; Freq[i]; i++) {
+		char c[2] = { Freq[i], 0 };
+
+		if (Freq[i] == '.') {
+			DISPLAY_Fill(x, x + 1, 52 - B, 53 - B, COLOR_FOREGROUND);
+			x += 5;
+			continue;
+		}
+		DrawText(x, 66 - B, c, COLOR_FOREGROUND);
+		DrawText(x + 1, 66 - B, c, COLOR_FOREGROUND);
+		x += 12;
+	}
+	DrawSmallText(126, 52 - B, "FM", COLOR_BLUE);
 }
 
 void UI_DrawMain(bool bSkipStatus)
@@ -152,25 +178,25 @@ void UI_DrawMain(bool bSkipStatus)
 		DrawStatusBarSim();
 	}
 	DISPLAY_Fill(0, 159, 0, 82, COLOR_BACKGROUND);
-	DrawText(34, 83, "APRS 2m   ", COLOR_FOREGROUND);
-	DrawSmallText(2, 43, " FM", COLOR_BLUE);
-	DrawSmallText(150, 43, "N", COLOR_FOREGROUND);
-	DrawSmallText(130, 72, "H", COLOR_RED);
-	gColorBackground = COLOR_BACKGROUND;
-	// big frequency digits stand-in (stock firmware uses its own 12 px digits)
-	for (int i = 0, x = 20; i < 8; i++) {
-		const char d = "14480000"[i];
-		char s[2] = { d, 0 };
-
-		DrawText(x, 66, s, COLOR_FOREGROUND);
-		DrawText(x + 1, 66, s, COLOR_FOREGROUND);
-		x += (i == 2) ? 16 : 12;
-	}
-	DISPLAY_Fill(56, 57, 52, 53, COLOR_FOREGROUND);
+	DrawVfoSim(0, "DB0MDN    ", "438.80000", false);
+#ifdef ENABLE_APRS
 	if (gScreenMode == SCREEN_MAIN) {
 		UI_AprsDrawPanel();
 	}
+#else
+	DrawVfoSim(1, "APRS 2m   ", "144.80000", false);
+#endif
 }
+
+#include "menu_names.h"
+
+const char *MENU_Name(uint8_t Index)
+{
+	return MenuNames[Index];
+}
+
+uint8_t gMenuIndex;
+uint8_t gSettingsCount = sizeof(MenuNames) / sizeof(MenuNames[0]);
 
 static void Save(const char *Dir, const char *Name)
 {
@@ -198,6 +224,7 @@ static void Save(const char *Dir, const char *Name)
 
 // ---------------------------------------------------------------- scenario
 
+#ifdef ENABLE_APRS
 static int Addr(uint8_t *o, const char *call, int ssid, int last, int h)
 {
 	int i = 0;
@@ -228,16 +255,27 @@ static void Heard(uint32_t AtMs, const char *Dest, const char *Src, int Ssid, in
 	APRS_OnFrame(f, (uint16_t)n);
 }
 
+#endif
+
 static void Theme(bool bDark)
 {
-	COLOR_BACKGROUND = bDark ? COLOR_RGB(0, 0, 0) : COLOR_RGB(31, 63, 31);
-	COLOR_FOREGROUND = bDark ? COLOR_RGB(31, 63, 31) : COLOR_RGB(0, 0, 0);
-	COLOR_RED = COLOR_RGB(31, 0, 0);
-	COLOR_GREEN = COLOR_RGB(0, 63, 0);
-	COLOR_BLUE = COLOR_RGB(0, 0, 31);
-	COLOR_GREY = COLOR_RGB(16, 32, 16);
+	COLOR_BACKGROUND = bDark ? COLOR_RGB(1, 3, 2) : COLOR_RGB(31, 63, 31);
+	COLOR_FOREGROUND = bDark ? COLOR_RGB(31, 63, 31) : COLOR_RGB(1, 3, 2);
+	COLOR_BLUE = bDark ? COLOR_RGB(11, 50, 31) : COLOR_RGB(1, 28, 26);
+	COLOR_GREY = bDark ? COLOR_RGB(17, 39, 22) : COLOR_RGB(14, 30, 18);
+	COLOR_RED = COLOR_RGB(31, 12, 7);
+	COLOR_GREEN = COLOR_RGB(6, 52, 11);
 	gColorBackground = COLOR_BACKGROUND;
 	gColorForeground = COLOR_FOREGROUND;
+}
+
+// S-meter: let the real code run a few hundred 20 ms frames on a test signal
+static void Smeter(uint16_t From, uint16_t To, int Frames)
+{
+	for (int i = 0; i < Frames; i++) {
+		gTimeSinceBoot += 20;
+		N8_SmeterSample((uint16_t)(From + (To - From) * (i + 1) / Frames), 0);
+	}
 }
 
 int main(int argc, char **argv)
@@ -249,14 +287,60 @@ int main(int argc, char **argv)
 	gExtendedSettings.AprsEnabled = 1;
 	memcpy(gExtendedSettings.AprsLocator, "JO42GG", 6);
 	gVfoInfo[0].Frequency = 14480000;
-	gAprsActive = true;
 	gSettings.CurrentVfo = 0;
 	gSettings.bEnableDisplay = 1;
 	gScreenMode = SCREEN_MAIN;
 
 	UI_DrawN8Splash();
+#ifdef ENABLE_APRS
+	Save(Dir, "start-aprs");
+#else
 	Save(Dir, "start");
+#endif
 
+#ifndef ENABLE_APRS
+	// main screen with a signal coming up: smooth S-meter with peak hold
+	gTimeSinceBoot = 1000;
+	UI_DrawMain(false);
+	DrawSmallText(4, 72, "RX", COLOR_BLUE);
+	Smeter(80, 250, 25);
+	Smeter(250, 200, 30);
+	DrawSmallText(105, 43, "-71 ", COLOR_FOREGROUND);
+	DrawSmallText(112, 34, "S9", COLOR_BLUE);
+	Save(Dir, "hauptbild");
+
+	// menu: tiles, a group list, a setting
+	gScreenMode = SCREEN_MENU;
+	gN8Grid = true;
+	gN8Group = 0;
+	N8_DrawGrid();
+	Save(Dir, "menue");
+	gN8Group = 2;
+	N8_DrawGrid();
+	Save(Dir, "menue-auswahl");
+	gN8Grid = false;
+	gN8Group = 0;
+	gMenuIndex = N8_GroupFirst(0) + 2;
+	N8_DrawList();
+	Save(Dir, "menue-kanal");
+	gN8Group = 4;
+	gMenuIndex = N8_GroupFirst(4) + 5;
+	N8_DrawList();
+	Save(Dir, "menue-suchlauf");
+	gMenuIndex = N8_GroupFirst(2);
+	N8_DrawSettingTitle();
+	DISPLAY_Fill(0, 159, 0, 55, COLOR_BACKGROUND);
+	DrawText(24, 48, " 3", COLOR_FOREGROUND);
+	DrawText(24, 24, " 4", COLOR_FOREGROUND);
+	DISPLAY_Fill(8, 16, 40, 41, COLOR_BLUE);
+	Save(Dir, "einstellung");
+
+	Theme(false);
+	gScreenMode = SCREEN_MAIN;
+	UI_DrawMain(false);
+	Save(Dir, "hauptbild-hell");
+#else
+	gAprsActive = true;
 	// waiting for the first packet
 	gTimeSinceBoot = 1000;
 	UI_DrawMain(false);
@@ -272,8 +356,6 @@ int main(int argc, char **argv)
 	gAprsNewData = false;
 	UI_DrawMain(false);
 	Save(Dir, "ticker");
-
-	// a few frames further: ticker scrolled
 	for (int i = 0; i < 40; i++) {
 		gTimeSinceBoot += 80;
 		Task_AprsUi();
@@ -290,11 +372,15 @@ int main(int argc, char **argv)
 	APRS_ListKey(KEY_EXIT);
 	APRS_ListKey(KEY_EXIT);
 
-	// light theme
-	Theme(false);
-	gScreenMode = SCREEN_MAIN;
-	UI_DrawMain(false);
-	Save(Dir, "ticker-hell");
-
+	gScreenMode = SCREEN_MENU;
+	gN8Grid = true;
+	gN8Group = 9;
+	N8_DrawGrid();
+	Save(Dir, "menue-aprs");
+	gN8Grid = false;
+	gMenuIndex = N8_GroupFirst(9) + 1;
+	N8_DrawList();
+	Save(Dir, "menue-system-aprs");
+#endif
 	return 0;
 }

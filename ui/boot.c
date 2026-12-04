@@ -81,7 +81,7 @@ void UI_DrawBoot(void)
 	UI_DrawN8Splash();
 	if (gSettings.DisplayVoltage) {
 		gColorBackground = N8_NIGHT;
-		UI_DrawBootVoltage(24, 24);
+		UI_DrawBootVoltage(40, 27);
 		gColorBackground = COLOR_BACKGROUND;
 	}
 	DELAY_WaitMS(900);

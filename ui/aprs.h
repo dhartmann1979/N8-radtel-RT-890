@@ -20,9 +20,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define N8_BLUE		COLOR_RGB( 1, 33, 31)	// #0A84FF
-#define N8_YELLOW	COLOR_RGB(31, 53,  1)	// #FFD60A
-#define N8_NIGHT	COLOR_RGB( 1,  8,  9)	// night blue title bars
+#include "ui/n8.h"
+
+#define N8_YELLOW	N8_BLUE	// title text in N8 blue (N8 palette, like the N8-GD-88)
 
 void UI_DrawN8Splash(void);
 

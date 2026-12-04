@@ -33,6 +33,7 @@
 #include "ui/gfx.h"
 #include "ui/helper.h"
 #include "ui/main.h"
+#include "ui/n8.h"
 
 #ifdef ENABLE_APRS
 
@@ -485,31 +486,13 @@ void Task_AprsUi(void)
 
 // ---------------------------------------------------------------- boot
 
-static void SplashText(uint8_t X, uint8_t Y, const char *s, uint16_t Fg, uint16_t Bg)
-{
-	gColorForeground = Fg;
-	gColorBackground = Bg;
-	uint8_t n = 0;
-
-	while (s[n]) {
-		n++;
-	}
-	UI_DrawString(X, Y, s, n);
-}
-
 void UI_DrawN8Splash(void)
 {
-	DISPLAY_Fill(0, 159, 0, 96, N8_NIGHT);
-	DISPLAY_Fill(0, 159, 78, 96, N8_BLUE);
-	SplashText(44, 94, "N8schicht", COLOR_RGB(31, 63, 31), N8_BLUE);
-	SplashText(44, 66, "N8-RT-890", N8_YELLOW, N8_NIGHT);
-	DISPLAY_Fill(44, 115, 47, 48, N8_YELLOW);
 #ifdef ENABLE_APRS
-	SplashText(28, 42, "APRS-Empfang", COLOR_RGB(31, 63, 31), N8_NIGHT);
+	N8_DrawSplash("RT-890 APRS", "N8-RT-890 V" N8_VERSION);
 #else
-	SplashText(52, 42, "Standard", COLOR_RGB(31, 63, 31), N8_NIGHT);
+	N8_DrawSplash("radtel RT-890", "N8-RT-890 V" N8_VERSION);
 #endif
-	SplashText(56, 20, "V" N8_VERSION, COLOR_GREY, N8_NIGHT);
 	gColorForeground = COLOR_FOREGROUND;
 	gColorBackground = COLOR_BACKGROUND;
 }

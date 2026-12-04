@@ -73,8 +73,8 @@ void UI_DrawDtmfSelect(uint8_t Index)
 void UI_DrawToggle(void)
 {
 	static const char Toggle[2][3] = {
-		"Off",
-		"On ",
+		"Aus",
+		"Ein",
 	};
 	DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
 	UI_DrawSettingOptionEx(Toggle[0], 3, 0);
@@ -294,7 +294,7 @@ void UI_DrawActivateBy(void)
 	DISPLAY_Fill(1, 158, 1, 19, gColorBackground);
 	DISPLAY_DrawRectangle0(1, 20, 159, 1, gSettings.BorderColor);
 	gColorForeground = COLOR_RED;
-	UI_DrawString(20, 18, "Activate by [#]", 15);
+	UI_DrawString(20, 18, "Mit [#] sichern", 15);
 	gColorForeground = COLOR_FOREGROUND;
 }
 
@@ -347,7 +347,7 @@ void UI_DrawTimer(uint8_t Index)
 
 	switch (Index) {
 	case 0:
-		UI_DrawSettingOptionEx("Off ", 4, 0);
+		UI_DrawSettingOptionEx("Aus ", 4, 0);
 		UI_DrawSettingOptionEx("5   ", 4, 1);
 		break;
 
@@ -363,7 +363,7 @@ void UI_DrawTimer(uint8_t Index)
 
 	case 42:
 		UI_DrawSettingOptionEx("600 ", 4, 0);
-		UI_DrawSettingOptionEx("Off ", 4, 1);
+		UI_DrawSettingOptionEx("Aus ", 4, 1);
 		break;
 
 	default:

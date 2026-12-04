@@ -1,7 +1,7 @@
 TARGET = firmware
-N8_VERSION			?= 0.1.0
-# N8-RT-890: APRS receiver with ticker (variant "APRS"); 0 = variant "Standard"
-ENABLE_APRS			?= 1
+N8_VERSION			?= 0.2.0
+# N8-RT-890: default = variant "Standard"; 1 = variant "APRS" (receiver with ticker)
+ENABLE_APRS			?= 0
 # N8-RT-890: fast, smoothed S-meter bar (40 ms, fast attack / slow release)
 ENABLE_SMOOTH_SMETER		?= 1
 
@@ -22,7 +22,7 @@ PCB_VER_2_1			?= 0
 
 
 # Spectrum presets - 1.4 kB
-ENABLE_SPECTRUM_PRESETS		?= 0
+ENABLE_SPECTRUM_PRESETS		?= 1
 # FM radio = 2.6 kB
 ENABLE_FM_RADIO			?= 1
 # Register Editor = .5 kB
@@ -157,6 +157,7 @@ OBJS += task/vox.o
 # User Interface
 OBJS += ui/aprs.o
 OBJS += ui/boot.o
+OBJS += ui/n8.o
 OBJS += ui/dialog.o
 OBJS += ui/font.o
 OBJS += ui/gfx.o
@@ -341,8 +342,8 @@ clean:
 .PHONY: release
 release:
 	rm -rf dist && mkdir -p dist
-	$(MAKE) clean && $(MAKE) ENABLE_APRS=1
-	cp firmware.bin dist/N8-RT-890-APRS-PCB2.0.bin
-	$(MAKE) clean && $(MAKE) ENABLE_APRS=0 ENABLE_SPECTRUM_PRESETS=1 ENABLE_VOICE_PROMPT=1
+	$(MAKE) clean && $(MAKE) ENABLE_APRS=0
 	cp firmware.bin dist/N8-RT-890-Standard-PCB2.0.bin
+	$(MAKE) clean && $(MAKE) ENABLE_APRS=1 ENABLE_FREQ_DETECTOR=0 ENABLE_SCANLIST_DISPLAY=0 ENABLE_SPECTRUM_PRESETS=0
+	cp firmware.bin dist/N8-RT-890-APRS-PCB2.0.bin
 	cd dist && for f in *.bin; do sha256sum $$f > $$f.sha256; done

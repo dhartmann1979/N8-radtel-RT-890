@@ -26,6 +26,7 @@
 #include "ui/helper.h"
 #include "ui/aprs.h"
 #include "ui/main.h"
+#include "ui/n8.h"
 #include "ui/vfo.h"
 
 void DrawStatusBar(void)
@@ -33,9 +34,8 @@ void DrawStatusBar(void)
 	DISPLAY_Fill(0, 159, 0, 96, COLOR_BACKGROUND);
 	// DISPLAY_DrawRectangle0(0, 41, 160, 1, gSettings.BorderColor);
 
-	#ifdef ENABLE_STATUS_BAR_LINE
-		DISPLAY_DrawRectangle0(0, 83, 160, 1, gSettings.BorderColor);
-	#endif
+	DISPLAY_Fill(0, 159, 83, 83, COLOR_BLUE);	// N8 rule under the status bar
+	N8_DrawStatusLogo();
 
 	if (gSettings.DtmfState == DTMF_STATE_STUNNED) {
 		UI_DrawStatusIcon(4, ICON_LOCK, true, COLOR_RED);

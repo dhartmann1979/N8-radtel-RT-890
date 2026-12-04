@@ -17,3 +17,6 @@ tools/sim/out/
 tests/aprs_host/t
 *.ppm
 dist/
+tools/sim/sim-std
+tools/sim/sim-aprs
+tools/sim/menu_names.h
