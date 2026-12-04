@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Die N8schicht
+#
+# N8-RT-890 Firmware: APRS-Decoder am PC, beide Varianten (Standard, APRS) für PCB 2.0, Bildschirm-Simulator,
+# Flasher-Skript gegen ein simuliertes RT-890
+name: Firmware
+
+on:
+  pull_request:
+    paths-ignore: ["cps/**", "docs/**", "*.md"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Toolchain
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - name: APRS-Decoder (PC)
+        run: cc -Wall -Wextra -I. -DAPRS_HOST_TEST -o t tests/aprs_host/test_aprs.c app/aprs.c && ./t
+      - name: Firmware bauen (Standard und APRS)
+        run: make release
+      - name: Bildschirm-Simulator
+        run: pip install pillow && make -C tools/sim run
+      - name: Flasher-Skript gegen simuliertes RT-890
+        run: pip install pyserial && sh tests/flasher/test_flasher.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: dist/*
+          if-no-files-found: error

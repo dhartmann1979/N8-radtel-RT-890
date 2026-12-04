@@ -1,125 +1,147 @@
 <p align="center">
-  <img src="assets/brand/n8-rt-890-banner.png" width="720" alt="N8-RT-890 – APRS-Empfang mit Laufschrift für das Radtel RT-890">
+  <img src="assets/brand/banner.png" width="760" alt="N8 radtel RT-890 – Firmware, CPS und Flasher im N8-Design">
 </p>
 
-<h1 align="center">N8-RT-890</h1>
-<p align="center"><b>Offene Firmware im N8-Design für das Radtel RT-890 – mit APRS-Empfang, Laufschrift und eigenem Flasher.</b><br>
-Ein Projekt von <a href="https://github.com/dhartmann1979/n8schicht">Die N8schicht</a>.</p>
+<p align="center">
+  Firmware im N8-Design für das <b>Radtel RT-890</b> (PCB 2.0), dazu die N8-CPS als App für Windows, Linux und macOS
+  mit Kanaleditor, SPI-Backup und Flasher.<br>
+  Ein Projekt von <b>Die N8schicht</b>.
+</p>
 
 <p align="center">
   <a href="docs/handbuch/Handbuch.md">📖 Handbuch</a> ·
-  <a href="#n8-flasher">⚡ Flasher</a> ·
+  <a href="https://github.com/dhartmann1979/N8-radtel-RT-890/releases/latest">⬇️ Download</a> ·
   <a href="CHANGELOG.md">📝 Änderungen</a> ·
   <a href="IMPRESSUM.md">⚖️ Impressum</a> ·
+  <a href="DATENSCHUTZ.md">🔒 Datenschutz</a> ·
   <a href="THIRD_PARTY_NOTICES.md">🧩 Lizenzen</a>
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/start.png" width="240" alt="Startbild">
-  <img src="docs/screenshots/ticker.png" width="240" alt="Hauptbildschirm mit APRS-Laufschrift">
-  <img src="docs/screenshots/liste.png" width="240" alt="Liste der gehörten APRS-Stationen">
-</p>
-
-> **⚠️ Erst lesen, dann flashen.** Die Abbilder sind für die Platine **PCB 2.0** gebaut.
-> Vor dem ersten Flashen **unbedingt den SPI-Speicher sichern** (der N8-Flasher kann das): Darin liegt die
-> Kalibrierung deines Geräts, die sich nicht neu erzeugen lässt. Die N8-Fassung ist am PC getestet
-> (Decoder-Tests, Bildschirm-Simulator, Flash-Protokoll gegen ein simuliertes Gerät), aber **noch nicht an
-> echter Hardware**. Rückmeldungen bitte als Issue. Der Bootloader des RT-890 kann sich nicht selbst
-> überschreiben – ein missglückter Flash lässt sich jederzeit wiederholen.
-
-## Zwei Varianten
-
-| Datei | Für wen |
-|---|---|
-| `N8-RT-890-APRS-PCB2.0.bin` | **APRS-Empfang** auf der eingestellten Frequenz (z. B. 144,800 MHz) mit Laufschrift, Stationsliste, Entfernung und Richtung. Ohne Sprachansagen, NOAA und Spektrum-Voreinstellungen (Platz im 59-KB-Flash). |
-| `N8-RT-890-Standard-PCB2.0.bin` | **Normale Firmware** ohne APRS: FM schmal/breit, Rauschsperre, CTCSS/DCS, flüssiges S-Meter, Sprachansagen und Spektrum-Voreinstellungen an Bord. |
-
-Beide Varianten haben das **flüssige S-Meter** und das N8-Startbild.
-
-## Was es kann
-
-| | |
-|---|---|
-| 📡 **APRS-Empfang** | Bell 202, 1200 Bd, direkt mit dem Funkchip BK4819 – kein externes Modem, kein Handy. Dekodiert Positionen (unkomprimiert, komprimiert, Mic-E), Objekte, Status und Nachrichten. |
-| 🎞️ **Laufschrift** | Im Bereich der zweiten VFO-Anzeige läuft ein Ticker mit den letzten Stationen: Rufzeichen (blau), Entfernung, Richtung, Kommentar. Kopfzeile mit Zahl der Stationen und Pakete, Fußzeile mit QTH und Alter des letzten Pakets. |
-| 📋 **Stationsliste** | Die letzten 12 Stationen, neueste oben. Detailseite mit Position, Entfernung und Kurs in Grad, Alter, Paketzahl, direkt/über Digi und Kommentar. |
-| 🧭 **Entfernung & Richtung** | Eigener Standort als Maidenhead-Locator (z. B. `JO42GG`) im Menü. |
-| 🔔 **Signalton** | Kurzer Ton und Display an, wenn eine neue Station gehört wird (abschaltbar). |
-| 📻 **Funkbetrieb** | Alles aus der OEFW-Community-Firmware: FM N/W, AM, SSB-Empfang, CTCSS/DCS, Scanner, Spektrum, Frequenzdetektor, UKW-Radio, Kanäle mit Namen, CHIRP-kompatibel. |
-| 📶 **Flüssiges S-Meter** | 25 Messungen pro Sekunde, schneller Anstieg, sanftes Abklingen; dBm- und S-Wert ruhig 4× pro Sekunde. |
-| ⚡ **N8-Flasher** | Ein Programm für Linux, Windows und macOS: SPI-Backup, Firmware flashen, Prüfungen, Berechtigungen. |
+> [!WARNING]
+> **Vorschau: An echter Hardware ist noch nichts getestet.** Geprüft wurde alles am PC. Der APRS-Decoder lief gegen
+> Testpakete, die Bildschirme liefen im Simulator mit dem echten Anzeige-Code, und Flasher und Kanaleditor liefen gegen
+> ein simuliertes RT-890. Mach vor dem ersten Flashen **unbedingt das SPI-Backup** (die CPS kann das), denn darin liegt
+> die Kalibrierung des Geräts. Der Bootloader des RT-890 überschreibt sich nie selbst. Bricht ein Flash ab, kannst du
+> ihn deshalb jederzeit wiederholen.
 
 <p align="center">
-  <img src="docs/screenshots/ticker-lauf.png" width="240" alt="Laufschrift">
-  <img src="docs/screenshots/detail.png" width="240" alt="Detailseite einer Station">
-  <img src="docs/screenshots/ticker-hell.png" width="240" alt="Helles Design">
+  <img src="docs/screenshots/start.png" width="300" alt="Startbild">
+  <img src="docs/screenshots/hauptbild.png" width="300" alt="Hauptbild mit S-Meter">
+  <img src="docs/screenshots/menue.png" width="300" alt="N8-Kachelmenü">
+</p>
+<p align="center">
+  <img src="docs/screenshots/menue-kanal.png" width="300" alt="Menügruppe Kanal">
+  <img src="docs/screenshots/einstellung.png" width="300" alt="Einstellung">
+  <img src="docs/screenshots/ticker.png" width="300" alt="APRS-Laufschrift">
 </p>
 
-### Und DMR?
+## Was drin ist
 
-Geht auf dem RT-890 nicht – mit keiner Firmware. Im Gerät steckt nur der Analog-Funkchip BK4819 (FM/AM).
-Für DMR fehlen ein DMR-Basisband-Chip und der AMBE+2-Sprachcodec; beides lässt sich nicht per Software
-nachrüsten. Für DMR passt ein Handfunkgerät mit OpenGD77/OpenRTX oder ein Hotspot wie der
-[N8-HotSpot](https://github.com/dhartmann1979/N8-HotSpot).
+**Firmware** in zwei Varianten, beide für PCB 2.0:
 
-## N8-Flasher
+| Datei | Inhalt |
+|---|---|
+| `N8-RT-890-Standard-PCB2.0.bin` | **Die Default-Firmware.** FM schmal/breit, AM, SSB-Empfang, Rauschsperre, CTCSS/DCS, Scanner, Spektrum, Frequenzdetektor, UKW-Radio, 999 Kanäle. |
+| `N8-RT-890-APRS-PCB2.0.bin` | Alles aus Standard plus **APRS-Empfang** mit Laufschrift, Stationsliste, Entfernung und Richtung. Frequenzdetektor und Scanlisten-Anzeige fehlen hier, weil der 59-KB-Flash sonst nicht reicht. |
 
-<p align="center"><img src="docs/screenshots/flasher.png" width="520" alt="N8-RT-890 Flasher"></p>
+- **N8-Design wie beim N8-GD-88:** Nachtschwarz, Weiß und N8-Blau `#5ac8fa`. In der Statuszeile sitzt das
+  Mondsichel-Logo mit einer blauen Linie darunter. Das Startbild zeigt Mondsichel, Sterne, „N8“, Modell,
+  Segmentbalken und Version.
+- **N8-Menü:** Das Hauptmenü ist ein Kachelmenü mit eigenem Iconset und zehn Gruppen: Kanal, CTCSS/DCS,
+  Rauschsperre, Senden, Suchlauf, Anzeige, Ton, Tasten, DTMF & ID und System. Mit den Ziffern 1–9 und 0 öffnest du
+  eine Gruppe direkt. Jede Seite hat oben den N8-Banner mit Logo, die Auswahl ist N8-blau hinterlegt und unten stehen
+  die Tasten. Alle Menüpunkte sind deutsch.
+- **Butterweiches S-Meter:** 50 Messungen pro Sekunde und Balken in Subpixel-Schritten. Der Balken steigt schnell und
+  klingt sanft ab. Der Spitzenwert bleibt kurz stehen und sinkt dann langsam. Die Skala ist dezent, über S9 wird der
+  Balken weiß.
+- **APRS-Empfang** (nur Variante APRS): Bell 202 direkt über den Funkchip BK4819. Erkannt werden Positionen, Mic-E,
+  Objekte, Status und Nachrichten. Die Laufschrift läuft im zweiten VFO-Feld, die Liste zeigt die letzten 12 Stationen.
 
-Fertige Programme liegen unter [Releases](https://github.com/dhartmann1979/N8-RT-890/releases):
+**N8 RT-890 CPS**, eine Flutter-App für Windows, Linux und macOS:
+
+- **Kanaleditor** für 999 Kanäle: Name, RX/TX, Ablage mit einem Klick (2 m −600 kHz, 70 cm ±7,6 MHz), CTCSS/DCS mit
+  Prüfung, Modulation, Bandbreite, Leistung, Belegt-Sperre, Scrambler und Scanlisten. Dazu Suche und Filter.
+- **Codeplug lesen und schreiben** über das Programmierkabel. Unter Allgemein stellst du Begrüßungstext, eigene ID,
+  Rauschsperre, Mikrofon und Design ein. Außerdem gibt es den APRS-Standort und **Freifunk-Kanäle** (PMR446, Freenet)
+  mit einem Klick.
+- **Firmware flashen:** Du wählst die Variante und die Quelle: die mitgelieferte Firmware, das neueste GitHub-Release
+  (mit SHA-256-Prüfung) oder eine eigene Datei. Vor dem Schreiben prüft die CPS Größe, Stack-Zeiger und Startvektor.
+- **SPI-Backup** der 4 MB mit Prüfsummen-Datei.
+- **Verschlüsselte Datenbank** (SQLite3MultipleCiphers, ChaCha20-Poly1305) für Projekte, Einstellungen und Protokoll.
+  Das Salz legt ein Schritt-für-Schritt-Assistent an, ein Passwort ist optional.
+- **N8-Design:** Kopfzeile wie beim ADN-FRN-Server, Menübaum links mit zugeklappten Gruppen, gleich hohe Blöcke, ganze
+  Fensterbreite sowie Impressum und Datenschutz in der App. Unter Linux prüft die CPS den Zugriff auf das Kabel und
+  korrigiert ihn auf Knopfdruck. Das Installationsskript prüft die Berechtigungen und korrigiert sie.
+
+<p align="center">
+  <img src="docs/screenshots/cps/channels.png" width="49%" alt="CPS: Kanäle">
+  <img src="docs/screenshots/cps/flash.png" width="49%" alt="CPS: Firmware flashen">
+</p>
+<p align="center">
+  <img src="docs/screenshots/cps/home.png" width="49%" alt="CPS: Übersicht">
+  <img src="docs/screenshots/cps/general.png" width="49%" alt="CPS: Allgemein">
+</p>
+
+## Download und Installation
+
+Alle Dateien stehen unter [Releases](https://github.com/dhartmann1979/N8-radtel-RT-890/releases/latest):
 
 | System | Datei | Start |
 |---|---|---|
-| Windows 10/11 | `N8-RT-890-Flasher-Windows.exe` | Doppelklick. Treiber für das Programmierkabel (meist CH340) muss installiert sein. |
-| macOS | `N8-RT-890-Flasher-macOS.zip` | Entpacken, beim ersten Mal **Rechtsklick → Öffnen** (nicht signiert). Anschluss heißt `/dev/cu.usbserial-…`. |
-| Linux x86_64 | `N8-RT-890-Flasher-Linux-x86_64` | `chmod +x` und starten. Fehlt die Berechtigung für `/dev/ttyUSB0`, zeigt der Flasher das an und korrigiert es auf Knopfdruck (Gruppe `dialout`/`uucp`, danach neu anmelden). |
+| Windows 10/11 | `N8-RT-890-CPS-<Version>-windows-x64.zip` | Entpacken und `n8_rt890_cps.exe` starten. Der Treiber für das Programmierkabel (meist CH340) muss installiert sein. |
+| macOS | `N8-RT-890-CPS-<Version>-macos.zip` | Entpacken und beim ersten Mal per **Rechtsklick › Öffnen** starten, weil die App nicht signiert ist. |
+| Linux x64 | `N8-RT-890-CPS-<Version>-linux-x64.tar.gz` | Entpacken, dann `./install.sh` (nur für dich) oder `sudo ./install.sh` (für alle). Das Skript prüft die Rechte und den Kabelzugriff (Gruppe `dialout`/`uucp`). |
+| Firmware einzeln | `N8-RT-890-Standard-PCB2.0.bin`, `N8-RT-890-APRS-PCB2.0.bin` | Mit der CPS oder mit `n8_flasher.py` flashen. |
 
-Beide Firmware-Varianten sind im Flasher eingebaut; wahlweise lädt er das **neueste Release von GitHub**
-(mit SHA-256-Prüfung) oder nimmt eine eigene `.bin`-Datei. Vor dem Schreiben prüft er Größe, Stack-Zeiger und
-Startvektor – Dateien für andere Geräte werden abgelehnt.
+Beide Firmware-Varianten sind schon in der CPS eingebaut.
 
-**So geht's:**
-1. **SPI-Backup** – Funkgerät normal einschalten, Kabel fest einstecken, *SPI-Backup erstellen* (4 MB, dauert 6–8 Minuten). Datei gut aufheben.
-2. **Bootloader** – Funkgerät aus, **Seitentaste 1 und 2 gedrückt halten** und einschalten. Die grüne LED leuchtet, das Display bleibt dunkel.
-3. Variante wählen, *Firmware flashen*. Das Gerät startet danach von selbst neu.
+## In fünf Schritten
 
-Ohne Oberfläche (alle Systeme, Python 3 mit `pyserial`):
+1. **CPS starten.** Der Assistent legt die verschlüsselte Datenbank an. Danach unter *Gerät › Verbindung* das Kabel wählen.
+2. **SPI-Backup machen:** Funkgerät normal einschalten und *Firmware › SPI-Backup* starten (dauert 6–8 Minuten). Die
+   Datei gut aufheben.
+3. **Flashen:** Funkgerät ausschalten, **Seitentaste 1 und 2 gedrückt halten** und wieder einschalten. Sobald die grüne
+   LED leuchtet, unter *Firmware › Firmware flashen* die Variante wählen und flashen. Das Gerät startet danach neu.
+4. **Codeplug lesen** und die Kanäle bearbeiten oder Freifunk-Kanäle eintragen.
+5. **Codeplug schreiben.** Das Funkgerät startet neu und zeigt das N8-Startbild.
 
-```bash
-python3 tools/flasher/n8_flasher.py --list
-python3 tools/flasher/n8_flasher.py --port /dev/ttyUSB0 --backup rt890-spi.bin
-python3 tools/flasher/n8_flasher.py --port /dev/ttyUSB0 --flash latest --variant APRS
-python3 tools/flasher/n8_flasher.py --port COM3 --flash dist/N8-RT-890-Standard-PCB2.0.bin
-```
+Alles Weitere steht im [Handbuch](docs/handbuch/Handbuch.md).
 
-## APRS in 30 Sekunden
+### Und DMR?
 
-1. Flashen (Variante **APRS**), Frequenz **144,800 MHz** einstellen, Schmalband `N`.
-2. **Menü → „APRS Empfang“ → On.** Alternativ **MENU lang drücken** – das schaltet APRS ein und öffnet die Liste.
-3. **Menü → „APRS Standort“** – eigenen Locator eintippen (`#` schaltet auf Buchstaben), dann gibt es Entfernung und Richtung.
-
-Alles Weitere im [Handbuch](docs/handbuch/Handbuch.md).
+DMR geht auf dem RT-890 mit keiner Firmware. Im Gerät steckt nur der Analog-Funkchip BK4819. Für DMR bräuchte es
+einen DMR-Basisband-Chip und den AMBE+2-Sprachcodec. DMR im N8-Design gibt es mit dem
+[N8-GD-88](https://github.com/dhartmann1979/N8-GD-88) und dem [N8-HotSpot](https://github.com/dhartmann1979/N8-HotSpot).
 
 ## Selbst bauen
 
 ```bash
+# Firmware (beide Varianten nach dist/)
 sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi
 git submodule update --init --recursive --depth=1
-make release                        # dist/N8-RT-890-APRS-PCB2.0.bin und …-Standard-PCB2.0.bin
-make ENABLE_APRS=0                  # nur Standard
-cc -I. -DAPRS_HOST_TEST -o t tests/aprs_host/test_aprs.c app/aprs.c && ./t   # Decoder-Test
-make -C tools/sim run               # Bildschirmfotos aus dem Simulator
-sh tests/flasher/test_flasher.sh    # Flasher gegen simuliertes RT-890
+make release
+
+# Tests und Bilder
+cc -I. -DAPRS_HOST_TEST -o t tests/aprs_host/test_aprs.c app/aprs.c && ./t   # APRS-Decoder
+make -C tools/sim run                    # Bildschirme der Firmware (tools/sim/out)
+python3 tools/n8assets/gen.py            # Iconset, Logo, Banner, App-Icons aus tools/n8assets
+
+# CPS (Flutter 3.50)
+cp dist/*.bin cps/assets/firmware/
+cd cps && flutter pub get && flutter test && flutter build linux --release
 ```
 
-Wichtige Schalter im `Makefile`: `ENABLE_APRS`, `ENABLE_SMOOTH_SMETER`, `PCB_VER_2_1` (Platine 2.1, ungetestet).
-Ein Tag `v*` baut über GitHub Actions Firmware und Flasher für alle drei Systeme und legt das Release an.
+Die Version steht in der Datei `VERSION`. Jeder Push auf `main` baut Firmware und CPS für alle drei Systeme. Ist die
+Version neu, legt die CI das Release mit allen Dateien selbst an.
 
 ## Herkunft und Dank
 
-- Basis: [OEFW-community/RT-890-custom-firmware](https://github.com/OEFW-community/RT-890-custom-firmware), entstanden aus DualTachyons Nachbau der Radtel-Firmware 1.34 ([Original-README](docs/OEFW-README.md)).
-- APRS-Empfangsverfahren (FSK-Einheit des BK4819 als Bit-Schieber) und Positions-Parser nach [nsnw/uv-k5-aprs](https://github.com/nsnw/uv-k5-aprs), HDLC-Ansatz nach Dire Wolf.
-- Flash-Protokoll nach DualTachyons [RT-890-Flasher](https://github.com/OEFW-community/radtel-rt-890-flasher).
+- Firmware-Basis: [OEFW-community/RT-890-custom-firmware](https://github.com/OEFW-community/RT-890-custom-firmware).
+  Sie ist aus DualTachyons Nachbau der Radtel-Firmware 1.34 entstanden ([Original-README](docs/OEFW-README.md)).
+- Das APRS-Empfangsverfahren folgt [nsnw/uv-k5-aprs](https://github.com/nsnw/uv-k5-aprs).
+- Das Flash-Protokoll folgt DualTachyons RT-890-Flasher, das Kabel-Protokoll dem CHIRP-Treiber in `tools/chirp`.
+- Design, Datenbank und Bausteine der CPS stammen aus der [N8-GD-88](https://github.com/dhartmann1979/N8-GD-88)-CPS.
 
-Lizenz: Apache 2.0 (siehe [LICENSE](LICENSE) und [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
-Senden nur mit gültiger Amateurfunk-Genehmigung und nur in den dafür zugelassenen Bändern.
+Lizenz: Apache 2.0 ([LICENSE](LICENSE)). Einige aus der N8-GD-88-CPS übernommene Dateien stehen unter MIT
+([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Senden ist nur mit gültiger Genehmigung und nur in den dafür
+zugelassenen Bändern erlaubt.

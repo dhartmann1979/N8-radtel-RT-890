@@ -1,5 +1,5 @@
 TARGET = firmware
-N8_VERSION			?= 0.2.0
+N8_VERSION			?= $(shell tr -d " \n" < VERSION)
 # N8-RT-890: default = variant "Standard"; 1 = variant "APRS" (receiver with ticker)
 ENABLE_APRS			?= 0
 # N8-RT-890: fast, smoothed S-meter bar (40 ms, fast attack / slow release)

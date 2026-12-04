@@ -37,8 +37,8 @@ import time
 import urllib.request
 
 APP_NAME = "N8-RT-890 Flasher"
-APP_VERSION = "0.1.0"
-GITHUB_REPO = "dhartmann1979/N8-RT-890"
+APP_VERSION = "0.2.0"
+GITHUB_REPO = "dhartmann1979/N8-radtel-RT-890"
 VARIANTS = ("APRS", "Standard")
 
 
@@ -52,10 +52,10 @@ CHUNK = 128
 SPI_BLOCKS = 32768         # 4 MB SPI flash in 128 byte blocks
 BAUD = 115200
 
-N8_BLUE = "#0A84FF"
-N8_YELLOW = "#FFD60A"
-N8_NIGHT = "#0B1B33"
-N8_PANEL = "#12284A"
+N8_BLUE = "#5AC8FA"
+N8_YELLOW = "#5AC8FA"
+N8_NIGHT = "#0A0E16"
+N8_PANEL = "#111827"
 N8_TEXT = "#FFFFFF"
 N8_MUTED = "#9FB3CC"
 N8_RED = "#FF453A"
@@ -384,11 +384,11 @@ def run_gui():
 
     state = {"busy": False, "cancel": False, "data": None, "src": None}
 
-    head = tk.Frame(root, bg=N8_BLUE)
+    head = tk.Frame(root, bg=N8_PANEL, highlightthickness=0)
     head.pack(fill="x")
-    tk.Label(head, text="N8-RT-890 Flasher", bg=N8_BLUE, fg=N8_TEXT, font=("Helvetica", 18, "bold"),
+    tk.Label(head, text="N8-RT-890 Flasher", bg=N8_PANEL, fg=N8_TEXT, font=("Helvetica", 18, "bold"),
              padx=16, pady=10).pack(side="left")
-    tk.Label(head, text="Die N8schicht", bg=N8_BLUE, fg=N8_YELLOW, font=("Helvetica", 11, "bold"),
+    tk.Label(head, text="Die N8schicht", bg=N8_PANEL, fg=N8_BLUE, font=("Helvetica", 11, "bold"),
              padx=16).pack(side="right")
 
     body = tk.Frame(root, bg=N8_NIGHT, padx=16, pady=10)
@@ -401,7 +401,8 @@ def run_gui():
         return f
 
     def button(parent, text, cmd, accent=False):
-        return tk.Button(parent, text=text, command=cmd, bg=N8_BLUE if accent else N8_NIGHT, fg=N8_TEXT,
+        return tk.Button(parent, text=text, command=cmd, bg=N8_BLUE if accent else N8_NIGHT,
+                         fg=N8_NIGHT if accent else N8_TEXT,
                          activebackground=N8_YELLOW, activeforeground=N8_NIGHT, relief="flat", padx=12, pady=5,
                          highlightthickness=0, font=("Helvetica", 10, "bold"))
 
@@ -454,7 +455,7 @@ def run_gui():
 
     # 2 – firmware
     s2 = section("2  Firmware")
-    var_var = tk.StringVar(value="APRS")
+    var_var = tk.StringVar(value="Standard")
     vrow = tk.Frame(s2, bg=N8_PANEL)
     vrow.pack(fill="x", pady=(2, 4))
     tk.Label(vrow, text="Variante:", bg=N8_PANEL, fg=N8_MUTED).pack(side="left", padx=(0, 8))
@@ -677,7 +678,7 @@ def main():
     p.add_argument("--port", help="Anschluss, z. B. /dev/ttyUSB0, COM3, /dev/cu.usbserial-…")
     p.add_argument("--flash", metavar="DATEI|latest|bundled",
                    help="Firmware flashen (latest = neuestes GitHub-Release, bundled = mitgeliefert)")
-    p.add_argument("--variant", choices=VARIANTS, default="APRS", help="Variante für latest/bundled")
+    p.add_argument("--variant", choices=VARIANTS, default="Standard", help="Variante für latest/bundled")
     p.add_argument("--backup", metavar="DATEI", help="4 MB SPI-Speicher sichern")
     p.add_argument("--check", metavar="DATEI", help="Firmware-Datei prüfen")
     p.add_argument("--yes", action="store_true", help="ohne Rückfrage flashen")

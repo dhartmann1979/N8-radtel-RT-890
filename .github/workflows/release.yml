@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Die N8schicht
+#
+# Jeder Push auf main baut Firmware und CPS. Steht in VERSION eine neue Version, veröffentlicht die CI automatisch ein
+# GitHub-Release mit allen Dateien; die Notizen kommen aus CHANGELOG.md.
+name: Build und Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Version prüfen
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      new: ${{ steps.v.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(tr -d ' \n' < VERSION)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh api "repos/${{ github.repository }}/git/ref/tags/$tag" > /dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"; echo "$tag existiert schon: kein neues Release" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"; echo "Neues Release $tag" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  firmware:
+    uses: ./.github/workflows/firmware.yml
+  cps:
+    needs: firmware
+    uses: ./.github/workflows/cps.yml
+
+  release:
+    name: GitHub-Release
+    needs: [version, firmware, cps]
+    if: needs.version.outputs.new == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Dateien sammeln
+        run: |
+          mkdir -p upload
+          find artifacts -type f \( -name 'N8-RT-890-*-PCB2.0.bin' -o -name 'N8-RT-890-*-PCB2.0.bin.sha256' -o -name 'N8-RT-890-CPS-*' \) -exec cp {} upload/ \;
+          cp tools/flasher/n8_flasher.py upload/
+          cp LICENSE upload/LICENSE.txt
+          cd upload && sha256sum $(ls | grep -v '\.sha256$') > SHA256SUMS && ls -la
+      - name: Release-Notizen
+        run: |
+          tag="${{ needs.version.outputs.tag }}"
+          v="${tag#v}"
+          awk -v t="## [$v]" 'index($0,t)==1 {f=1; next} /^## \[/{f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Release $tag" > notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: N8-radtel-RT-890 ${{ needs.version.outputs.tag }}
+          body_path: notes.md
+          files: upload/*
+          fail_on_unmatched_files: true

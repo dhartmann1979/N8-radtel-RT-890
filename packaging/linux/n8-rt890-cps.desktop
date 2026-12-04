@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=N8 RT-890 CPS
+GenericName=Kanäle und Firmware für das Radtel RT-890
+Comment=Kanäle programmieren, SPI sichern und N8-Firmware flashen
+Exec=@DEST@/n8_rt890_cps
+Icon=@DEST@/data/flutter_assets/assets/app_icon.png
+Terminal=false
+Categories=HamRadio;Utility;
+Keywords=RT-890;Radtel;CPS;Funk;N8;APRS;

@@ -1,7 +1,122 @@
 # Änderungen
 
-Alle Versionen von N8-RT-890. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
+Alle Versionen von N8-radtel-RT-890 (Firmware N8-RT-890 und N8 RT-890 CPS). Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionen nach [SemVer](https://semver.org/lang/de/).
+
+## [0.2.0] – 2026-12-04
+
+Das Projekt heißt jetzt **N8-radtel-RT-890** und hat ein eigenes Repository. Die Firmware bekommt das N8-Design des
+N8-GD-88 mit Kachelmenü, Iconset und Banner, dazu ein butterweiches S-Meter. Neu ist die **N8 RT-890 CPS**, eine
+Flutter-App für Windows, Linux und macOS mit Kanaleditor, Codeplug, SPI-Backup und Flasher.
+**Weiter gilt: am PC geprüft, an echter Hardware noch ungetestet.** Bitte vor dem Flashen das SPI-Backup machen.
+
+### Firmware: Standard ist jetzt die Default-Firmware
+
+- Ohne weitere Angaben baut `make` die Variante **Standard** (`ENABLE_APRS ?= 0`). `make release` baut beide
+  Varianten nach `dist/`, jeweils mit `.sha256`.
+- Standard: FM schmal/breit, AM, SSB-Empfang, Rauschsperre, CTCSS/DCS, Scanner, Spektrum mit Voreinstellungen,
+  Frequenzdetektor, Scanlisten-Anzeige und UKW-Radio. 4,3 KB Flash bleiben frei.
+- APRS: wie bisher mit Laufschrift, Liste und Detailseite. Damit N8-Design und Menü in die 59 KB passen, fehlen
+  Frequenzdetektor, Scanlisten-Anzeige und Spektrum-Voreinstellungen.
+- Sprachansagen und NOAA sind in beiden Varianten aus. Link-Time-Optimierung (LTO) ist an.
+- Kleinere Firmware: eigene Ersatzfunktionen für `strlen`, `strcmp` und `memmove` im APRS-Teil sparen 1,2 KB.
+- Die Version steht in der neuen Datei `VERSION`. Makefile, Simulator, CPS und CI lesen sie von dort.
+
+### Firmware: N8-Design wie beim N8-GD-88
+
+- **Neue Farben:** Nachtschwarz `#0a0e16`, Weiß, N8-Blau `#5ac8fa` und Grau `#8a9bb0`, im hellen Design ein
+  dunkleres Blau. Das alte Gelb und Blau von 0.1.0 sind ersetzt, Rot und Grün für TX und RX sind abgestimmt.
+- **Neues Logo:** Mondsichel mit drei Sternen und „N8“, wie im N8-GD-88. Die Mondsichel zeichnet die Firmware selbst,
+  sie ist pixelgenau und braucht kein Bild im Flash.
+- **Startbild:** große Mondsichel mit Sternen, „N8“, Modell („radtel RT-890“ oder „RT-890 APRS“), ein
+  N8-Segmentbalken und die Version. Danach wie gewohnt Spannung und Begrüßungstext.
+- **Statuszeile:** kleines N8-Logo, darunter eine blaue Trennlinie. Im hellen Design bleibt das Logo lesbar.
+- **Banner:** Jede Menüseite trägt oben einen 16 Pixel hohen N8-Banner mit Mondsichel, „N8“ und dem Seitentitel.
+- **Versionsanzeige:** „N8-RT-890 V0.2.0 Standard“ bzw. „… APRS“.
+
+### Firmware: Menü wie beim N8-GD-88
+
+- **Kachelmenü:** MENU öffnet ein Raster aus 5 × 2 Kacheln mit Ziffer und 16 × 16-Symbol. Die gewählte Kachel ist
+  N8-blau, unten stehen der Gruppenname und die Tastenhilfe.
+- **Zehn Gruppen** statt einer langen Liste: 1 Kanal, 2 CTCSS/DCS, 3 Rauschsperre, 4 Senden, 5 Suchlauf, 6 Anzeige,
+  7 Ton, 8 Tasten, 9 DTMF & ID und 0 System (in der APRS-Variante „System+APRS“).
+- **Ziffern-Direktwahl:** Im Kachelmenü öffnen 1–9 und 0 die Gruppe direkt, in einer Gruppe springen sie zum
+  Eintrag 1–10.
+- **Listen** mit vier Zeilen, die Auswahl blau hinterlegt, unten die Position (`3/8`) und die Tasten. EXIT geht von der
+  Einstellung zur Gruppe, von dort zum Kachelmenü und dann zum Hauptbild.
+- **Alle Menüpunkte deutsch**, z. B. „Schrittweite“, „Squelch-Stufe“, „Belegt-Sperre“, „Scanliste 1“, „Zwei VFOs“,
+  „N8-Design“, „Werksreset“. Werte heißen „Aus“/„Ein“, Speichern „Mit [#] sichern“. Umlaute stehen als ae/oe/ue,
+  weil der kleine Gerätezeichensatz keine kennt.
+- Die Reihenfolge der Menüpunkte im Speicher ist neu sortiert, die gespeicherten Einstellungen bleiben dabei gültig.
+
+### Firmware: Iconset und Bannerlogo
+
+- **Eigenes Iconset** mit elf Symbolen (Kanal, Codes, Rauschsperre, Senden, Suchlauf, Anzeige, Ton, Tasten, DTMF,
+  System, APRS) als 1-Bit-Bitmaps. Quelle ist `tools/n8assets/icons.txt`, `gen.py` erzeugt daraus den C-Header und
+  PNG-Vorschauen (`assets/icons`).
+- **Vollständiges Icon-Set** für Repo, CPS und Web: Logo, Icons 16–1024 px, `favicon.ico`, Apple-Touch-Icon,
+  `site.webmanifest` und das neue Bannerlogo (`assets/brand/banner.png`, 1280 × 320). Die alten Markendateien von
+  0.1.0 sind entfernt.
+
+### Firmware: butterweiches S-Meter
+
+- **50 Messungen pro Sekunde** statt 25 (20-ms-Takt, vorher 40 ms).
+- **Feinere Glättung** in 1/16-Schritten: Anstieg um ein Drittel, Abfall um ein Zwölftel des Abstands pro Messung. So
+  reagiert der Balken schnell und klingt trotzdem weich ab.
+- **Subpixel-Balken:** RSSI 72–330 wird auf 0–80 Pixel in Sechzehntel-Pixeln umgerechnet. Die Spalte am Ende wird
+  abgestuft zwischen Balken- und Hintergrundfarbe gezeichnet.
+- **Schnell gezeichnet:** Nur Spalten, die sich ändern, werden neu geschrieben. Ein volles Neuzeichnen gibt es jede
+  Sekunde und nach Pausen ab 300 ms.
+- **Spitzenwert-Marke:** hält 0,7 Sekunden, sinkt dann um ein halbes Pixel pro Bild.
+- **Skala:** feine Striche alle 8 Pixel. Bis S9 ist der Balken N8-blau, darüber weiß.
+- dBm- und S-Wert werden 5-mal pro Sekunde geschrieben.
+
+### Neu: N8 RT-890 CPS (Windows, Linux, macOS)
+
+- **Flutter-App im N8-Design:** Kopfzeile wie beim ADN-FRN-Server, Menübaum links mit zugeklappten Gruppen (Übersicht,
+  Gerät, Codeplug, Firmware, System), gleich hohe Blöcke, ganze Fensterbreite. Design, Datenbank und Bausteine
+  stammen aus der N8-GD-88-CPS.
+- **Kanaleditor** für 999 Kanäle: Tabelle mit Suche und „Leere zeigen“. Im Dialog stehen Name, RX/TX, Ablage per
+  Klick (Simplex, 2 m −600 kHz, 70 cm ±7,6 MHz), RX-/TX-Ton (CTCSS `88.5`, DCS `D023N`/`D023I` mit Prüfung),
+  Modulation, Bandbreite, Leistung, Belegt-Sperre, Scrambler und Scanlisten 1–8.
+- **Codeplug lesen und schreiben** über das Programmierkabel (44 KB, etwa 10 Sekunden). Das Protokoll entspricht dem
+  CHIRP-Treiber. Die erweiterten N8-Einstellungen werden nur geschrieben, wenn die Firmware sie kennt.
+- **Allgemein:** Begrüßungstext, Gerätename, eigene ID, Rauschsperre, Mikrofonverstärkung, dunkles oder helles Design.
+- **APRS-Empfang:** ein/aus, Signalton und Locator mit Prüfung. MENU lang wird auf „APRS Liste“ gelegt.
+- **Freifunk-Kanäle:** 16 × PMR446 und 6 × Freenet mit einem Klick in freie Speicherplätze, schmal und mit niedriger
+  Leistung, mit Hinweis zur Zulassung.
+- **Projekte** in der Datenbank speichern und öffnen, als Datei exportieren und importieren (auch CHIRP-`.img`).
+- **Firmware flashen** über den Bootloader. Variante Standard oder APRS, Quelle mitgeliefert, neuestes GitHub-Release
+  (mit SHA-256-Prüfung) oder eigene Datei. Vorher prüft die CPS Größe, Stack-Zeiger, Startvektor und Variante.
+- **SPI-Backup** der 4 MB mit `.sha256`-Datei.
+- **Verschlüsselte Datenbank** (SQLite3MultipleCiphers, ChaCha20-Poly1305, Schlüssel über PBKDF2-SHA256) mit
+  Einrichtungs-Assistent in drei Schritten. Das Salz wird zufällig erzeugt, ein Passwort ist optional und lässt sich
+  später ändern.
+- **Berechtigungen:** Unter Linux prüft die CPS, ob du auf das Kabel zugreifen darfst, und trägt dich auf Knopfdruck in
+  die Gruppe `dialout`/`uucp` ein.
+- **Linux-Installer** `install.sh`: installiert für dich oder systemweit, setzt Datei- und Ausführungsrechte, legt
+  Menüeintrag und Startbefehl an und prüft bzw. korrigiert den Kabelzugriff. `--uninstall` entfernt alles.
+- **Protokoll**, **Über, Impressum & Datenschutz** in der App.
+- **Tests:** Codeplug-Kodierung, Kabel-Protokoll, Flashen (byte-genau) und SPI-Backup gegen ein simuliertes RT-890.
+
+### Python-Flasher
+
+- Bleibt als Kommandozeilen- und Notfall-Werkzeug `n8_flasher.py` im Release, mit neuen N8-Farben, neuem Repo und
+  Standard als Vorgabe. Die fertig gebauten Python-Programme entfallen, ihre Aufgabe übernimmt die CPS.
+
+### Bau und Release
+
+- **Neue CI:** `firmware.yml` (APRS-Decoder-Test, beide Varianten, Simulator, Flasher-Test), `cps.yml` (Analyse,
+  Tests, Builds für Linux, Windows und macOS mit eingebauter frischer Firmware) und `release.yml`. Jeder Push auf
+  `main` baut alles. Steht in `VERSION` eine neue Version, legt die CI das GitHub-Release mit Firmware,
+  Prüfsummen, CPS-Paketen und diesem Changelog an.
+- **Simulator** (`tools/sim`) baut jetzt beide Varianten und erzeugt 17 Bildschirmfotos: Startbilder, Hauptbild
+  dunkel und hell, Kachelmenü, Gruppen, Einstellung und die APRS-Seiten.
+
+### Doku
+
+- README, Handbuch (jetzt mit CPS, Menügruppen und S-Meter), Datenschutzerklärung, Impressum und Lizenzhinweise
+  überarbeitet. Alle Bildschirmfotos sind neu: Firmware aus dem Simulator, CPS aus der laufenden App.
 
 ## [0.1.0] – 2026-12-03
 

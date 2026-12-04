@@ -5,7 +5,7 @@ CFLAGS := -std=c2x -Wall -Wno-unused-function -I. -I$(ROOT) \
 	-I$(ROOT)/external/SDK/libraries/cmsis/cm4/device_support \
 	-I$(ROOT)/external/SDK/libraries/cmsis/cm4/core_support \
 	-I$(ROOT)/external/SDK/libraries/drivers/inc \
-	-DAT32F421C8T7 $(FLAGS) -DN8_VERSION=\"$(shell sed -n 's/^N8_VERSION[^0-9]*//p' $(ROOT)/Makefile)\"
+	-DAT32F421C8T7 $(FLAGS) -DN8_VERSION=\"$(shell tr -d ' \n' < $(ROOT)/VERSION)\"
 SRC := sim.c $(ROOT)/ui/n8.c $(ROOT)/ui/aprs.c
 
 all: sim-std sim-aprs
