@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""N8-RT-890 Grafiken: erzeugt ui/n8_bitmaps.h (Firmware) und PNGs (Doku, CPS) aus icons.txt
+"""N8-RT-890 Grafiken: erzeugt ui/n8_bitmaps.h (Firmware) und PNGs (Doku, CPS) aus icons.txt (Material Symbols)
 und dem N8-Mondsichel-Logo. Aufruf: python3 tools/n8assets/gen.py"""
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -12,23 +12,46 @@ NIGHT = (10, 14, 22)          # #0a0e16
 WHITE = (255, 255, 255)
 
 
+ICON_FONT = os.path.join(HERE, "material-symbols-rounded-n8.ttf")
+ICON_PX = 20       # Kachel-Icons: 20 x 20 Pixel
+ICON_FILL = 18     # größte Seite des Motivs
+
+
 def load_icons():
-    icons, name, rows = [], None, []
-    for line in open(os.path.join(HERE, "icons.txt")):
-        line = line.rstrip("\n")
-        if line.startswith("# ") or not line:
+    """[(name, codepoint)] aus icons.txt"""
+    icons = []
+    for line in open(os.path.join(HERE, "icons.txt"), encoding="utf-8"):
+        if line.startswith("#") or not line.strip():
             continue
-        if line.startswith("= "):
-            if name:
-                icons.append((name, rows))
-            name, rows = line[2:].strip(), []
-        else:
-            assert len(line) == 16, (name, line)
-            rows.append(line)
-    icons.append((name, rows))
-    for n, r in icons:
-        assert len(r) == 16, n
+        name, _glyph, cp = line.split()
+        icons.append((name, int(cp[2:], 16)))
     return icons
+
+
+def render_icon(cp, px, fill):
+    """Glyph mit 4-fachem Oversampling rendern, mittig auf px x px setzen; Graustufen 0..255."""
+    f = ImageFont.truetype(ICON_FONT, 96)
+    im = Image.new("L", (160, 160), 0)
+    ImageDraw.Draw(im).text((20, 10), chr(cp), font=f, fill=255)
+    im = im.crop(im.getbbox())
+    s = fill * 4 / max(im.size)
+    im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
+    c = Image.new("L", (px * 4, px * 4), 0)
+    c.paste(im, ((px * 4 - im.width) // 2, (px * 4 - im.height) // 2))
+    return c.resize((px, px), Image.BOX)
+
+
+def c_icon2(name, im):
+    """2 Bit je Pixel (0 = Hintergrund .. 3 = Vordergrund), Zeilen von oben, 4 Pixel je Byte, MSB zuerst."""
+    vals = [round(im.getpixel((x, y)) / 255 * 3) for y in range(im.height) for x in range(im.width)]
+    data = []
+    for i in range(0, len(vals), 4):
+        b = 0
+        for k, v in enumerate(vals[i:i + 4]):
+            b |= v << (6 - 2 * k)
+        data.append(b)
+    body = ", ".join("0x%02X" % v for v in data)
+    return "static const uint8_t %s[%d] = { %s };" % (name, len(data), body)
 
 
 def text_bitmap(text, height):
@@ -91,11 +114,9 @@ def main():
     icons = load_icons()
     out = ["/* Generiert von tools/n8assets/gen.py – nicht von Hand ändern. */",
            "#ifndef UI_N8_BITMAPS_H", "#define UI_N8_BITMAPS_H", "", "#include <stdint.h>", ""]
-    names = []
-    for n, rows in icons:
-        src, _, _ = c_bitmap("N8_ICON_" + n.upper(), [[1 if c == "#" else 0 for c in r] for r in rows])
-        out.append(src.rstrip())
-        names.append(n)
+    for n, cp in icons:
+        out.append(c_icon2("N8_ICON_" + n.upper(), render_icon(cp, ICON_PX, ICON_FILL)))
+    out.append("#define N8_ICON_PX %d" % ICON_PX)
     for n, h in (("BIG", 30), ("SMALL", 10)):
         rows = text_bitmap("N8", h)
         src, w, hh = c_bitmap("N8_TEXT_" + n, rows)
@@ -106,14 +127,11 @@ def main():
 
     # PNGs of the icons (docs + CPS)
     os.makedirs(os.path.join(ROOT, "assets", "icons"), exist_ok=True)
-    for n, rows in icons:
-        im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-        for y, r in enumerate(rows):
-            for x, c in enumerate(r):
-                if c == "#":
-                    im.putpixel((x, y), N8_BLUE + (255,))
-        im.resize((64, 64), Image.NEAREST).save(os.path.join(ROOT, "assets", "icons", "menu-%s.png" % n))
-
+    for n, cp in icons:
+        a = render_icon(cp, 64, 58)
+        im = Image.new("RGBA", (64, 64), N8_BLUE + (0,))
+        im.putalpha(a)
+        im.save(os.path.join(ROOT, "assets", "icons", "menu-%s.png" % n))
     brand = os.path.join(ROOT, "assets", "brand")
     os.makedirs(brand, exist_ok=True)
     for f in os.listdir(brand):
@@ -156,7 +174,7 @@ def main():
            fill=N8_BLUE, anchor="lm")
     d.text((652, 235), "Die N8schicht", font=ImageFont.truetype(BOLD, 28), fill=(170, 185, 205), anchor="lm")
     ban.save(os.path.join(brand, "banner.png"))
-    print("ok:", ", ".join(names))
+    print("ok:", ", ".join(n for n, _ in icons))
 
 
 if __name__ == "__main__":

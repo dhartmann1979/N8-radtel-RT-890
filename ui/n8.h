@@ -30,7 +30,7 @@
 typedef struct {
 	uint8_t First;		// first menu index of the group
 	const char *pName;
-	const uint8_t *pIcon;	// 16 x 16, 1 bit
+	const uint8_t *pIcon;	// N8_ICON_PX square, 2 bit (anti-aliased)
 } N8_Group_t;
 
 #define N8_GROUP_COUNT_ 10
@@ -40,6 +40,7 @@ extern uint8_t gN8Group;
 
 // drawing primitives
 void N8_DrawBitmap(uint8_t X, uint8_t Top, const uint8_t *pBits, uint8_t W, uint8_t H, uint16_t Fg, uint16_t Bg);
+void N8_DrawIcon(uint8_t X, uint8_t Top, const uint8_t *pIcon, uint16_t Fg, uint16_t Bg);
 void N8_DrawCrescent(uint8_t Cx, uint8_t Cy, uint8_t R, uint16_t Color, uint16_t Bg);
 void N8_DrawLogoSmall(uint8_t X, uint8_t Y, uint16_t Fg, uint16_t Bg);
 void N8_DrawBanner(const char *pTitle);

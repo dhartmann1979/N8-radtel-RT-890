@@ -24,7 +24,6 @@
 #include "radio/settings.h"
 #include "ui/gfx.h"
 #include "ui/helper.h"
-#include "ui/logo.h"
 #include "ui/welcome.h"
 #include "misc.h"
 
@@ -73,18 +72,17 @@ static void PlayStartupTone(void)
 
 void UI_DrawBoot(void)
 {
-	SCREEN_TurnOn();
-	if (gSettings.DisplayLogo) {
-		UI_DrawLogo();
-	}
-	PlayStartupTone();
+	// The N8 boot screen is the start logo: it replaces the picture in the SPI flash (the radtel logo).
+	// "Startlogo Aus" shortens it to a quick flash instead of dropping it, so the firmware is always recognisable.
 	UI_DrawN8Splash();
 	if (gSettings.DisplayVoltage) {
 		gColorBackground = N8_NIGHT;
 		UI_DrawBootVoltage(40, 27);
 		gColorBackground = COLOR_BACKGROUND;
 	}
-	DELAY_WaitMS(900);
+	SCREEN_TurnOn();
+	PlayStartupTone();
+	DELAY_WaitMS(gSettings.DisplayLogo ? 1500 : 400);
 	if (gSettings.DisplayLabel) {
 		DISPLAY_Fill(0, 159, 0, 96, COLOR_BACKGROUND);
 		UI_DrawWelcome();
@@ -93,4 +91,3 @@ void UI_DrawBoot(void)
 
 	DISPLAY_Fill(0, 159, 0, 96, COLOR_BACKGROUND);
 }
-

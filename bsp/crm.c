@@ -112,7 +112,9 @@ void crm_clocks_freq_get(crm_clocks_freq_type *clocks_struct)
 					pllrcsfreq = HEXT_VALUE;
 				}
 			}
-			clocks_struct->sclk_freq = (uint32_t)(((uint64_t)pllrcsfreq * pll_ns) / (pll_ms * (0x1 << pll_fr)));
+			// pllrcsfreq <= 8 MHz and pll_ns < 512: the product fits in 32 bits (< 4.1e9), so no 64-bit division
+			// (that pulled in the 700-byte __udivmoddi4)
+			clocks_struct->sclk_freq = (pllrcsfreq * pll_ns) / (pll_ms * (0x1U << pll_fr));
 		}
 		break;
 	default:

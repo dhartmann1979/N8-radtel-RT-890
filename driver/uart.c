@@ -41,7 +41,13 @@ static void usart_reset_ex(usart_type *uart, uint32_t baudrate)
 		info.apb2_freq = info.apb1_freq;
 	}
 
-	baudrate = (uint32_t)((((uint64_t)info.apb2_freq * 1000U) / 16U) / baudrate);
+	// freq * 1000 / 16 / baud without 64-bit division (saves the 700-byte __udivmoddi4): with
+	// freq = q * 2 * baud + r it is exactly 125 * q + (125 * r) / (2 * baud).
+	{
+		const uint32_t d = 2U * baudrate;
+
+		baudrate = 125U * (info.apb2_freq / d) + (125U * (info.apb2_freq % d)) / d;
+	}
 	high = baudrate / 1000U;
 	low = (baudrate - (1000U * high)) * 16;
 	if ((low % 1000U) < 500U) {

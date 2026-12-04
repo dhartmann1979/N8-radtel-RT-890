@@ -13,6 +13,7 @@ N8-radtel-RT-890 steht unter der Apache License 2.0 ([LICENSE](LICENSE)). Dateie
 | N8-Design: Farben, Mondsichel-Logo, Kachelmenü (Gestaltung) | [N8-GD-88](https://github.com/dhartmann1979/N8-GD-88), Die N8schicht | MIT; für das RT-890 neu geschrieben (`ui/n8.c`) |
 | AT32F421 SDK (`external/SDK`) | Artery Technology | siehe dortige Lizenz |
 | printf (`external/printf`) | Marco Paland / eyalroz | MIT |
+| Menü-Icons (`tools/n8assets/material-symbols-rounded-n8.ttf`, daraus `ui/n8_bitmaps.h`) | [Material Symbols](https://github.com/google/material-design-icons) Rounded, Google, über das npm-Paket `material-symbols` | Apache-2.0 |
 | Ersatz-Zeichensatz des Simulators (`tools/sim/simfont.h`) | aus DejaVu Sans Mono Bold erzeugt | Bitstream-Vera-/DejaVu-Lizenz (frei) |
 
 ## N8 RT-890 CPS (`cps/`)

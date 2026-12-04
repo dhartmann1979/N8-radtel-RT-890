@@ -94,6 +94,9 @@ void UI_DrawMain(bool bSkipStatus)
 
 void UI_DrawRepeaterMode(void)
 {
+	if (gScreenMode != SCREEN_MAIN) {
+		return;	// full-screen pages (N8 menu, APRS) own the display
+	}
 	if (gSettings.RepeaterMode) {
 		DISPLAY_DrawRectangle0(109, 86, 30, 8, gColorBackground);
 		UI_DrawStatusIcon(109, gSettings.RepeaterMode == 1 ? ICON_TR : ICON_RR, true, COLOR_FOREGROUND);
@@ -102,6 +105,9 @@ void UI_DrawRepeaterMode(void)
 
 void UI_DrawBattery(bool bDisplayVoltage)
 {
+	if (gScreenMode != SCREEN_MAIN) {
+		return;	// full-screen pages (N8 menu, APRS) own the display
+	}
 	uint8_t i;
 	uint16_t Color;
 

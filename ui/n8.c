@@ -84,6 +84,24 @@ void N8_DrawBitmap(uint8_t X, uint8_t Top, const uint8_t *pBits, uint8_t W, uint
 	}
 }
 
+// 2-bit anti-aliased icon (N8_ICON_PX square, rows top-down, 4 pixels per byte, MSB first): the four levels are
+// blended between background and foreground, so the Material symbols keep their soft edges on the 160x96 panel.
+static uint16_t Blend(uint16_t Fg, uint16_t Bg, uint8_t a);	// a = 0..16, see S-meter below
+
+void N8_DrawIcon(uint8_t X, uint8_t Top, const uint8_t *pIcon, uint16_t Fg, uint16_t Bg)
+{
+	const uint16_t Pal[4] = { Bg, Blend(Fg, Bg, 5), Blend(Fg, Bg, 11), Fg };
+
+	ST7735S_SetAddrWindow(X, Top - N8_ICON_PX + 1, X + N8_ICON_PX - 1, Top);
+	for (uint8_t x = 0; x < N8_ICON_PX; x++) {
+		for (int8_t r = N8_ICON_PX - 1; r >= 0; r--) {
+			const uint16_t i = (uint16_t)r * N8_ICON_PX + x;
+
+			ST7735S_SendU16(Pal[(pIcon[i >> 2] >> (6 - 2 * (i & 3))) & 3]);
+		}
+	}
+}
+
 // Crescent of the N8 logo: a disc minus a smaller disc shifted to the upper right.
 void N8_DrawCrescent(uint8_t Cx, uint8_t Cy, uint8_t R, uint16_t Color, uint16_t Bg)
 {
@@ -210,7 +228,7 @@ void N8_DrawGrid(void)
 		DISPLAY_Fill(x0 + 1, x0 + 30, Top - 29, Top, Bg);
 		Num[0] = (char)('0' + (g + 1) % 10);
 		Small(x0 + 3, Top - 8, Num, bSel ? N8_NIGHT : N8_GREY, Bg);
-		N8_DrawBitmap(x0 + 9, Top - 9, N8Groups[g].pIcon, 16, 16, bSel ? N8_NIGHT : N8_BLUE, Bg);
+		N8_DrawIcon(x0 + 9, Top - 6, N8Groups[g].pIcon, bSel ? N8_NIGHT : N8_BLUE, Bg);
 	}
 	n = Len(N8Groups[gN8Group].pName, 14);
 	Text(4, 16, N8Groups[gN8Group].pName, n, N8_WHITE, COLOR_BACKGROUND);

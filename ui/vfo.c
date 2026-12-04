@@ -32,6 +32,9 @@ static void DrawBandwidth(bool bIsNarrow, uint8_t Vfo)
 
 void UI_DrawVfo(uint8_t Vfo)
 {
+	if (gScreenMode != SCREEN_MAIN) {
+		return;	// full-screen pages (N8 menu, APRS) own the display
+	}
 #ifdef ENABLE_APRS
 	if (UI_AprsPanelWanted(Vfo)) {
 		gAprsPanelDirty = true;

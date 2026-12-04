@@ -3,6 +3,32 @@
 Alle Versionen von N8-radtel-RT-890 (Firmware N8-RT-890 und N8 RT-890 CPS). Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [0.2.2] – 2026-12-04
+
+Erste Rückmeldung vom echten RT-890: Iconset neu, Startlogo, und das Menü wird nicht mehr übermalt.
+
+### Firmware
+
+- **Neues Iconset im Kachelmenü:** elf Symbole aus Material Symbols Rounded (gefüllt), jetzt 20 × 20 statt 16 × 16
+  Pixel und mit geglätteten Kanten. Jedes Pixel hat 4 Stufen zwischen Kachel- und Symbolfarbe, das wirkt auf dem
+  kleinen Display deutlich ruhiger. Kanal = Liste, CTCSS/DCS = Tonwelle, Rauschsperre = Lautsprecher stumm,
+  Senden = Funkturm, Suchlauf = Radar, Anzeige = Bildschirm, Ton = Note, Tasten = Tastenfeld, DTMF & ID = #,
+  System = Zahnrad, APRS = Standort. Die Symbole sitzen jetzt mittig in der Kachel.
+- **Startlogo:** Das N8-Startbild ist jetzt das Startlogo und ersetzt das Radtel-Bild aus dem SPI-Speicher.
+  Es wird gezeichnet, bevor die Beleuchtung angeht, also ohne Flackern. Mit „Startlogo Ein“ steht es 1,5 Sekunden,
+  mit „Aus“ nur kurz.
+- **Menü wird nicht mehr übermalt:** Die Akkuanzeige (alle paar Sekunden), die Statussymbole, Roger-Ton,
+  Relais-Anzeige und VFO-Neuzeichnungen schrieben auch bei offenem Menü ins Display. Auf dem Gerät standen dadurch
+  Spannung und Akku im Menü-Banner. Diese Funktionen zeichnen jetzt nur noch im Hauptbild.
+- **Sauberer Rückweg:** PTT aus dem Menü zeichnet das Hauptbild jetzt komplett neu, samt Statuszeile. Vorher blieb
+  der Menü-Banner oben stehen.
+- **Mehr Platz im Flash:** Zwei 64-Bit-Divisionen (Taktberechnung und Baudrate) rechnen jetzt exakt mit 32 Bit.
+  Das spart rund 700 Byte, die das neue Iconset braucht.
+
+### CPS
+
+- Enthält die neue Firmware 0.2.2.
+
 ## [0.2.1] – 2026-12-04
 
 Fehlerbehebung für die CPS unter Linux. Die Firmware ist unverändert, sie trägt nur die neue Versionsnummer.

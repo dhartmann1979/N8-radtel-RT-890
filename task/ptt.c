@@ -71,7 +71,7 @@ void Task_CheckPTT(void)
 									if (gRadioMode != RADIO_MODE_RX) {
 										RADIO_Tune(gSettings.CurrentVfo);
 									}
-									UI_DrawMain(true);
+									UI_DrawMain(false);	// from a full-screen page: redraw everything, status bar included
 									gPttPressed = true;
 								}
 							} else {

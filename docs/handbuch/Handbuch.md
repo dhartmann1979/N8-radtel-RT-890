@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../../assets/brand/banner.png" width="640" alt="N8 radtel RT-890"></p>
 
-Version 0.2.1 · Platine PCB 2.0 · Firmware-Varianten **Standard** (Default) und **APRS** · N8 RT-890 CPS für Windows,
+Version 0.2.2 · Platine PCB 2.0 · Firmware-Varianten **Standard** (Default) und **APRS** · N8 RT-890 CPS für Windows,
 Linux und macOS
 
 > [!WARNING]
@@ -157,8 +157,10 @@ geht immer.
   <img src="../screenshots/hauptbild-hell.png" width="300" alt="Hauptbild hell">
 </p>
 
-Das **Startbild** zeigt die N8-Mondsichel mit Sternen, „N8“, Modell, einen Segmentbalken und die Version. Ist
-„Start-Spannung“ an, steht die Akkuspannung darunter. Ist „Starttext“ an, folgt danach dein Begrüßungstext.
+Das **Startbild** ist das Startlogo der N8-Firmware. Es zeigt die N8-Mondsichel mit Sternen, „N8“, Modell, einen
+Segmentbalken und die Version. Es ersetzt das Radtel-Logo aus dem SPI-Speicher. Mit „Startlogo Ein“ (Gruppe Anzeige)
+steht es 1,5 Sekunden, mit „Aus“ nur kurz. Ist „Start-Spannung“ an, steht die Akkuspannung darunter. Ist
+„Starttext“ an, folgt danach dein Begrüßungstext.
 
 Im **Hauptbild** trägt die Statuszeile das N8-Logo mit einer blauen Linie darunter. Mit *N8-Design* (Gruppe
 Anzeige) schaltest du zwischen dunkel (Nachtschwarz/Blau) und hell um.
@@ -170,8 +172,9 @@ Anzeige) schaltest du zwischen dunkel (Nachtschwarz/Blau) und hell um.
   <img src="../screenshots/menue-auswahl.png" width="300" alt="Kachel gewählt">
 </p>
 
-**MENU** öffnet das Kachelmenü mit zehn Gruppen. Jede Kachel zeigt ihre Ziffer und ein Symbol. Unten steht der Name
-der gewählten Gruppe.
+**MENU** öffnet das Kachelmenü mit zehn Gruppen. Jede Kachel zeigt ihre Ziffer und ein Symbol (Material Symbols,
+20 × 20 Pixel mit geglätteten Kanten). Unten steht der Name der gewählten Gruppe. Solange das Menü offen ist, zeichnet
+das Hauptbild nichts hinein: Akkuanzeige und Statussymbole erscheinen erst wieder im Hauptbild.
 
 | Taste | Kachelmenü | Gruppe (Liste) | Einstellung |
 |---|---|---|---|

@@ -292,6 +292,9 @@ void UI_DrawSmallString(uint8_t X, uint8_t Y, const char *String, uint8_t Size)
 
 void UI_DrawStatusIcon(uint8_t X, UI_Icon_t Icon, bool bDraw, uint16_t Color)
 {
+	if (gScreenMode != SCREEN_MAIN) {
+		return;	// full-screen pages (N8 menu, APRS) own the display
+	}
 	const uint8_t Size = (Icon >> 0) & 0xFFU;
 	const uint8_t Index = (Icon >> 8) & 0xFFU;
 	uint8_t i, j;
@@ -317,6 +320,9 @@ void UI_DrawStatusIcon(uint8_t X, UI_Icon_t Icon, bool bDraw, uint16_t Color)
 
 void UI_DrawRoger(void)
 {
+	if (gScreenMode != SCREEN_MAIN) {
+		return;	// full-screen pages (N8 menu, APRS) own the display
+	}
 	gColorForeground = COLOR_FOREGROUND;
 	UI_DrawStatusIcon(28, ICON_BELL, gSettings.RogerBeep != 0, COLOR_FOREGROUND);
 	UI_DrawSmallString(40, 86, gSettings.RogerBeep == 0 ? "  " :
@@ -696,6 +702,9 @@ static void DrawRadio(uint8_t Vfo)
 
 void UI_DrawRX(uint8_t Vfo)
 {
+	if (gScreenMode != SCREEN_MAIN) {
+		return;	// full-screen pages (N8 menu, APRS) own the display
+	}
 	uint8_t i;
 	uint8_t j;
 
@@ -825,6 +834,9 @@ void UI_DrawBar(uint8_t Level, uint8_t Vfo)
 
 void UI_DrawSomething(void)
 {
+	if (gScreenMode != SCREEN_MAIN) {
+		return;	// full-screen pages (N8 menu, APRS) own the display
+	}
 	const uint8_t Y = gCurrentVfo * 41;
 
 	if (gSettings.DualDisplay == 0 && gSettings.CurrentVfo != gCurrentVfo) {
@@ -860,6 +872,9 @@ void UI_DrawSomething(void)
 
 void UI_DrawMainBitmap(bool bOverride, uint8_t Vfo)
 {
+	if (gScreenMode != SCREEN_MAIN) {
+		return;	// full-screen pages (N8 menu, APRS) own the display
+	}
 	uint8_t i, j;
 
 	if (gSettings.bFLock) {
