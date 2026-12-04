@@ -60,11 +60,19 @@ class PortAccess {
 
 Future<PortAccess> checkPortAccess(String port) async {
   if (!Platform.isLinux || !File(port).existsSync()) return const PortAccess(true, '');
+  // Nicht per File.open prüfen: Dart springt beim Öffnen zum Schreiben ans Dateiende, das geht bei seriellen
+  // Schnittstellen nie ("Illegal seek") – die Prüfung schlug dadurch bei jedem fehl, auch bei root. `test -r/-w`
+  // fragt den Kernel (access), berücksichtigt root, Gruppen der laufenden Sitzung und ACLs (uaccess).
+  bool ok = true;
   try {
-    final f = await File(port).open(mode: FileMode.append);
-    await f.close();
-    return PortAccess(true, 'Zugriff auf $port ist in Ordnung.');
+    final r = await Process.run('sh', ['-c', r'test -r "$1" && test -w "$1"', 'sh', port]);
+    ok = r.exitCode == 0;
   } catch (_) {
+    ok = true; // ohne sh nicht prüfbar: das Öffnen selbst meldet dann den genauen Fehler
+  }
+  if (ok) {
+    return PortAccess(true, 'Zugriff auf $port ist in Ordnung.');
+  } else {
     var group = 'dialout';
     try {
       final r = await Process.run('stat', ['-c', '%G', port]);
@@ -72,6 +80,16 @@ Future<PortAccess> checkPortAccess(String port) async {
       if (g.isNotEmpty && g != 'root') group = g;
     } catch (_) {}
     final user = Platform.environment['USER'] ?? 'dein Benutzer';
+    // Schon in der Gruppe, aber die laufende Sitzung kennt sie noch nicht? Dann hilft nur neu anmelden.
+    var inGroup = false, inSession = false;
+    try {
+      inGroup = '${(await Process.run('id', ['-nG', user])).stdout}'.split(RegExp(r'\s+')).contains(group);
+      inSession = '${(await Process.run('id', ['-nG'])).stdout}'.split(RegExp(r'\s+')).contains(group);
+    } catch (_) {}
+    if (inGroup && !inSession) {
+      return PortAccess(false, 'Du bist schon in der Gruppe „$group“, aber diese Sitzung kennt das noch nicht. '
+          'Bitte einmal ab- und wieder anmelden (oder den Rechner neu starten).');
+    }
     return PortAccess(false, 'Keine Berechtigung für $port. Der Benutzer „$user“ muss in der Gruppe „$group“ sein '
         '(danach einmal ab- und wieder anmelden).', group);
   }

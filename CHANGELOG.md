@@ -3,6 +3,26 @@
 Alle Versionen von N8-radtel-RT-890 (Firmware N8-RT-890 und N8 RT-890 CPS). Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [0.2.1] – 2026-12-04
+
+Fehlerbehebung für die CPS unter Linux. Die Firmware ist unverändert, sie trägt nur die neue Versionsnummer.
+
+### Behoben
+
+- **„Keine Berechtigung“ am Programmierkabel, obwohl die Rechte stimmen.** Die CPS 0.2.0 prüfte den Zugriff, indem
+  sie die Schnittstelle zum Anhängen öffnete. Dabei springt Dart ans Dateiende, und das geht bei seriellen
+  Schnittstellen nie („Illegal seek“). Die Prüfung schlug deshalb bei jedem fehl, auch mit Gruppe `uucp` bzw.
+  `dialout` und sogar als root. Lesen, Schreiben, Flashen und Backup wurden dadurch blockiert. Jetzt fragt die CPS
+  den Kernel direkt (`test -r`/`-w`). Das berücksichtigt root, die Gruppen der laufenden Sitzung und
+  Zugriffsrechte, die der Desktop beim Einstecken vergibt.
+- **Klarere Meldung:** Bist du schon in der richtigen Gruppe, aber die laufende Sitzung kennt sie noch nicht, sagt die
+  CPS das jetzt und bittet ums Ab- und Anmelden, statt dich erneut eintragen zu wollen.
+
+### Tests
+
+- Neuer Test prüft den Zugriff an einer echten Pseudo-TTY. Er schlägt mit der alten Prüfung fehl und läuft mit der
+  neuen durch.
+
 ## [0.2.0] – 2026-12-04
 
 Das Projekt heißt jetzt **N8-radtel-RT-890** und hat ein eigenes Repository. Die Firmware bekommt das N8-Design des

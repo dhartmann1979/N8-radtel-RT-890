@@ -37,7 +37,7 @@ import time
 import urllib.request
 
 APP_NAME = "N8-RT-890 Flasher"
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.2.1"
 GITHUB_REPO = "dhartmann1979/N8-radtel-RT-890"
 VARIANTS = ("APRS", "Standard")
 

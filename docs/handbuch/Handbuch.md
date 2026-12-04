@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../../assets/brand/banner.png" width="640" alt="N8 radtel RT-890"></p>
 
-Version 0.2.0 · Platine PCB 2.0 · Firmware-Varianten **Standard** (Default) und **APRS** · N8 RT-890 CPS für Windows,
+Version 0.2.1 · Platine PCB 2.0 · Firmware-Varianten **Standard** (Default) und **APRS** · N8 RT-890 CPS für Windows,
 Linux und macOS
 
 > [!WARNING]
@@ -308,6 +308,7 @@ Ohne Argumente öffnet er eine kleine Oberfläche im N8-Design.
 | „Funkgerät antwortet nicht“ | Kabel fester einstecken, richtigen Anschluss wählen, Treiber (CH340) installieren. |
 | „nicht im Bootloader“ beim Flashen | Gerät aus, **beide** Seitentasten halten, wieder ein. Die grüne LED muss leuchten. |
 | „ist im Bootloader“ beim Lesen oder Backup | Für Codeplug und Backup das Gerät normal einschalten. |
+| Linux: „Keine Berechtigung“ mit CPS 0.2.0 | Fehler der Version 0.2.0: Die Prüfung schlug bei jedem fehl, auch als root. Auf 0.2.1 aktualisieren. |
 | Linux: keine Berechtigung | *Berechtigung korrigieren* in der CPS oder `sudo ./install.sh`, danach ab- und anmelden. |
 | macOS: „kann nicht geöffnet werden“ | Rechtsklick › Öffnen (die App ist nicht signiert). |
 | Passwort der Datenbank vergessen | Die Datenbank lässt sich nicht öffnen. Lösche sie im Datenordner `N8-radtel-RT-890` und richte sie neu ein. Codeplug-Dateien und Backups liegen getrennt und bleiben erhalten. |
