@@ -20,7 +20,7 @@ import 'ui/pages_plans.dart';
 import 'ui/pages_system.dart';
 import 'ui/theme.dart';
 
-const appVersion = '0.3.0';
+const appVersion = '0.3.1';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

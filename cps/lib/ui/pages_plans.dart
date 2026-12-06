@@ -452,11 +452,13 @@ class RepeaterMapPage extends StatefulWidget {
 }
 
 class _RepeaterMapPageState extends State<RepeaterMapPage> {
+  late final query = TextEditingController(
+      text: widget.state.db.setting('repeatermapQuery') ?? (widget.state.codeplug?.aprsLocator.length == 6 ? widget.state.codeplug!.aprsLocator : ''));
   late final token = TextEditingController(text: widget.state.db.setting('repeatermapToken') ?? '');
-  late final loc = TextEditingController(text: widget.state.codeplug?.aprsLocator ?? widget.state.db.setting('locator') ?? '');
   int radius = 50;
-  bool vhf = true, uhf = true, narrow = false;
+  bool vhf = true, uhf = true, narrow = false, tones = true;
   bool loading = false;
+  String? progress;
   List<Repeater> all = [];
   final Set<int> picked = {};
   String? error;
@@ -465,35 +467,25 @@ class _RepeaterMapPageState extends State<RepeaterMapPage> {
   void initState() {
     super.initState();
     if (Platform.environment['N8_SCREENSHOT'] == 'repeatermap') {
-      loc.text = 'JO42KG';
+      query.text = 'JO42KG';
       all = demoRepeaters();
+      final (lat, lon) = locatorToLatLon('JO42KG');
+      for (final r in all) {
+        r.distance = distanceKm(lat, lon, r.lat!, r.lon!);
+      }
       picked.addAll([0, 1, 2, 3]);
     }
   }
 
-  (double, double)? get _pos {
-    try {
-      return locatorToLatLon(loc.text);
-    } catch (_) {
-      return null;
-    }
-  }
-
+  /// Nur FM (das RT-890 kann kein DMR, C4FM, TETRA …), 2 m / 70 cm, im Umkreis; nach Entfernung sortiert
   List<Repeater> get shown {
-    final p = _pos;
-    final list = <Repeater>[];
-    for (final r in all) {
-      if (!r.analog) continue; // nur FM: das RT-890 kann kein DMR
-      final band2 = r.rxHz >= 144000000 && r.rxHz < 146000000, band70 = r.rxHz >= 430000000 && r.rxHz < 440000000;
-      if (!(vhf && band2 || uhf && band70)) continue;
-      if (p != null && r.lat != null && r.lon != null && (r.lat != 0 || r.lon != 0)) {
-        r.distance = distanceKm(p.$1, p.$2, r.lat!, r.lon!);
-        if (r.distance! > radius) continue;
-      } else {
-        r.distance = null;
-      }
-      list.add(r);
-    }
+    final list = [
+      for (final r in all)
+        if (r.analog &&
+            ((vhf && r.rxHz >= 144000000 && r.rxHz < 146000000) || (uhf && r.rxHz >= 430000000 && r.rxHz < 440000000)) &&
+            (r.distance == null || r.distance! <= radius))
+          r,
+    ];
     list.sort((a, b) => (a.distance ?? 1e9).compareTo(b.distance ?? 1e9));
     return list;
   }
@@ -505,44 +497,72 @@ class _RepeaterMapPageState extends State<RepeaterMapPage> {
       for (final (i, _) in shown.indexed) {
         if (i < 30) picked.add(i);
       }
+      error = l.isEmpty ? 'Keine Relais gefunden.' : null;
+    });
+    widget.state.log('RepeaterMap: ${l.length} Einträge aus $from');
+  }
+
+  Future<void> _run(Future<void> Function() f) async {
+    setState(() {
+      loading = true;
       error = null;
     });
-    widget.state.log('RepeaterMap: ${l.length} Relais aus $from');
-  }
-
-  Future<void> _online() async {
-    final p = _pos;
-    widget.state.db.setSetting('repeatermapToken', token.text.trim());
-    if (loc.text.trim().isNotEmpty) widget.state.db.setSetting('locator', loc.text.trim().toUpperCase());
-    setState(() => loading = true);
     try {
-      _loaded(await fetchRepeaterMap(token.text, lat: p?.$1, lon: p?.$2, radiusKm: p == null ? null : radius), 'repeatermap.de');
+      await f();
     } catch (e) {
-      setState(() => error = '$e');
+      setState(() => error = e is SocketException ? 'repeatermap.de nicht erreichbar: ${e.message}' : '$e');
     } finally {
-      if (mounted) setState(() => loading = false);
+      if (mounted) {
+        setState(() {
+          loading = false;
+          progress = null;
+        });
+      }
     }
   }
 
-  Future<void> _file() async {
-    try {
-      final t = await _pickText('RepeaterMap-Datei öffnen (.json)');
-      if (t == null) return;
-      _loaded(parseRepeaterMap(t), 'Datei');
-    } catch (e) {
-      setState(() => error = '$e');
-    }
-  }
+  Future<void> _search() => _run(() async {
+        final q = query.text.trim();
+        if (q.isEmpty) return;
+        widget.state.db.setSetting('repeatermapQuery', q);
+        _loaded(await searchRepeaterMap(q), 'der Suche „$q“');
+      });
 
-  void _add() {
-    final cp = widget.state.codeplug!;
-    final list = shown;
-    final n = addChannels(cp, [for (final i in picked) if (i < list.length) list[i].toChannel(narrow: narrow)]);
-    widget.state.changed();
-    widget.state.log('RepeaterMap: $n Relais als Kanäle eingetragen');
-    toast(context, '$n Relais als Kanäle eingetragen (vorhandene übersprungen).');
-    widget.go('channels');
-  }
+  Future<void> _online() => _run(() async {
+        widget.state.db.setSetting('repeatermapToken', token.text.trim());
+        (double, double)? p;
+        try {
+          p = locatorToLatLon(query.text);
+        } catch (_) {}
+        final l = await fetchRepeaterMap(token.text, lat: p?.$1, lon: p?.$2, radiusKm: p == null ? null : radius);
+        if (p != null) {
+          for (final r in l) {
+            if (r.lat != null && r.lon != null) r.distance = distanceKm(p.$1, p.$2, r.lat!, r.lon!);
+          }
+        }
+        _loaded(l, 'der API');
+      });
+
+  Future<void> _file() => _run(() async {
+        final t = await _pickText('RepeaterMap-Datei öffnen (.json oder gespeicherte Suchseite .html)');
+        if (t == null) return;
+        _loaded(t.trimLeft().startsWith('<') ? parseRepeaterMapSearch(t) : parseRepeaterMap(t), 'einer Datei');
+      });
+
+  Future<void> _add() => _run(() async {
+        final list = shown;
+        final sel = [for (final i in picked) if (i < list.length) list[i]];
+        if (tones) {
+          await fetchRepeaterMapTones(sel, progress: (d, n) => setState(() => progress = 'Subtöne: $d / $n Detailseiten'));
+        }
+        final cp = widget.state.codeplug!;
+        final n = addChannels(cp, [for (final r in sel) r.toChannel(narrow: narrow)]);
+        final withTone = sel.where((r) => r.ctcss != null).length;
+        widget.state.changed();
+        widget.state.log('RepeaterMap: $n Relais als Kanäle eingetragen ($withTone mit Subton)');
+        if (mounted) toast(context, '$n Relais als Kanäle eingetragen, $withTone davon mit Subton (vorhandene übersprungen).');
+        widget.go('channels');
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -551,55 +571,75 @@ class _RepeaterMapPageState extends State<RepeaterMapPage> {
     return PageFrame(title: 'RepeaterMap-Import', children: [
       BlockRow(children: [
         N8Block(
-          title: 'Quelle',
+          title: 'Suche auf repeatermap.de',
           icon: Icons.cell_tower,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             TextField(
-              controller: token,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'API-Token von repeatermap.de'),
+              controller: query,
+              decoration: const InputDecoration(labelText: 'Locator (6-stellig, z. B. JO41OR), Rufzeichen, QTH, Ort oder MHz'),
+              onSubmitted: (_) => _search(),
             ),
             const SizedBox(height: 4),
-            const Text('Den Token vergibt der Betreiber auf Anfrage (repeatermap.de › Impressum/Kontakt). Er wird verschlüsselt in '
-                'der Datenbank gespeichert. Ohne Token: eine JSON-Datei von RepeaterMap öffnen.', style: _dim),
+            const Text('Ohne Anmeldung und ohne Token: Mit einem 6-stelligen Locator liefert RepeaterMap alle Relais im '
+                'Umkreis von 50 km um die Mitte des Feldes.', style: _dim),
             const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 8, children: [
+            Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               FilledButton.icon(
-                onPressed: loading || token.text.trim().isEmpty ? null : _online,
-                icon: loading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.cloud_download_outlined),
-                label: const Text('Online laden'),
+                onPressed: loading ? null : _search,
+                icon: loading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.search),
+                label: const Text('Suchen'),
               ),
-              OutlinedButton.icon(onPressed: _file, icon: const Icon(Icons.file_open_outlined), label: const Text('Datei öffnen')),
+              OutlinedButton.icon(onPressed: loading ? null : _file, icon: const Icon(Icons.file_open_outlined), label: const Text('Datei öffnen')),
             ]),
+            if (progress != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(progress!, style: _dim)),
             if (error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(error!, style: const TextStyle(color: n8Bad))),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: const Text('Mit API-Token (optional)', style: _dim),
+              children: [
+                TextField(controller: token, obscureText: true, decoration: const InputDecoration(labelText: 'API-Token von repeatermap.de')),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: loading || token.text.trim().isEmpty ? null : _online,
+                    icon: const Icon(Icons.cloud_download_outlined),
+                    label: const Text('Über die API laden'),
+                  ),
+                ),
+              ],
+            ),
           ]),
         ),
         N8Block(
-          title: 'Filter',
+          title: 'Filter und Übernahme',
           icon: Icons.filter_alt_outlined,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            TextField(
-              controller: loc,
-              decoration: const InputDecoration(labelText: 'Eigener Locator (z. B. JO42GG)'),
-              onChanged: (_) => setState(() {}),
-            ),
             Row(children: [
-              const Text('Umkreis'),
+              const Text('Höchstens'),
               Expanded(
-                child: Slider(value: radius.toDouble(), min: 10, max: 300, divisions: 29, onChanged: (v) => setState(() => radius = v.round())),
+                child: Slider(value: radius.toDouble(), min: 5, max: 300, divisions: 59, onChanged: (v) => setState(() => radius = v.round())),
               ),
               Text('$radius km'),
             ]),
-            Wrap(spacing: 8, children: [
+            Wrap(spacing: 8, runSpacing: 8, children: [
               FilterChip(label: const Text('2 m'), selected: vhf, onSelected: (v) => setState(() => vhf = v)),
               FilterChip(label: const Text('70 cm'), selected: uhf, onSelected: (v) => setState(() => uhf = v)),
               FilterChip(label: const Text('als schmal (12,5 kHz)'), selected: narrow, onSelected: (v) => setState(() => narrow = v)),
             ]),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: tones,
+              onChanged: (v) => setState(() => tones = v),
+              title: const Text('Subtöne von den Detailseiten holen'),
+              subtitle: const Text('Die Suchliste enthält keine Subtöne. Die CPS liest sie beim Übernehmen aus den Bemerkungen '
+                  'der Relais (z. B. „CTCSS 67Hz“), eine Seite je Rufzeichen.', style: _dim),
+            ),
           ]),
         ),
       ]),
       N8Block(
-        title: all.isEmpty ? 'Relais' : 'Relais: ${list.length} FM-Relais (von ${all.length}, ohne DMR)',
+        title: all.isEmpty ? 'Relais' : 'Relais: ${list.length} FM-Relais (von ${all.length} Einträgen; DMR, C4FM, TETRA usw. kann das RT-890 nicht)',
         icon: Icons.list,
         child: all.isEmpty
             ? const Text('Noch nichts geladen.', style: _dim)
@@ -609,7 +649,7 @@ class _RepeaterMapPageState extends State<RepeaterMapPage> {
                   TextButton(onPressed: () => setState(picked.clear), child: const Text('Keine')),
                   const Spacer(),
                   FilledButton.icon(
-                    onPressed: picked.isEmpty ? null : _add,
+                    onPressed: picked.isEmpty || loading ? null : _add,
                     icon: const Icon(Icons.playlist_add),
                     label: Text('${picked.where((i) => i < list.length).length} als Kanäle eintragen'),
                   ),
@@ -623,11 +663,11 @@ class _RepeaterMapPageState extends State<RepeaterMapPage> {
                     title: Text('${r.call}   ${formatMHz(r.rxHz)} MHz   Ablage ${((r.txHz - r.rxHz) / 1000000).toStringAsFixed(3)}'
                         '${r.ctcss != null ? '   Ton ${r.ctcss!.toStringAsFixed(1)}' : ''}'),
                     subtitle: Text('${r.qth}${r.locator.isNotEmpty ? ' · ${r.locator}' : ''}'
-                        '${r.distance != null ? ' · ${r.distance!.toStringAsFixed(0)} km' : ''}', style: _dim),
+                        '${r.distance != null ? ' · ${r.distance!.toStringAsFixed(1)} km' : ''}', style: _dim),
                   ),
               ]),
       ),
-      const N8Note('Relaisdaten: repeatermap.de. Bitte Subton und Ablage vor dem Senden prüfen – nicht jede Liste ist aktuell.'),
+      const N8Note('Relaisdaten: repeatermap.de (DK3ML). Bitte Subton und Ablage vor dem Senden prüfen – nicht jeder Eintrag ist aktuell.'),
     ]);
   }
 }

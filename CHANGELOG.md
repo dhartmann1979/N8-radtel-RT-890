@@ -3,6 +3,34 @@
 Alle Versionen von N8-radtel-RT-890 (Firmware N8-RT-890 und N8 RT-890 CPS). Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [0.3.1] – 2026-12-06
+
+RepeaterMap ohne Token: Die CPS nutzt jetzt die öffentliche Suche von repeatermap.de. Die Firmware ist unverändert und
+trägt nur die neue Versionsnummer.
+
+### CPS: RepeaterMap-Import
+
+- **Suche ohne Anmeldung und ohne Token:** Ein 6-stelliger Locator (z. B. `JO41OR`) liefert alle Relais im Umkreis
+  von 50 km, mit Entfernung. Ebenso gehen Rufzeichen, QTH, Ortsname oder eine Frequenz. Die CPS liest dazu die
+  öffentliche Suchseite `https://repeatermap.de/search.php?q=…`. Vorbelegt ist der APRS-Standort, die letzte Suche
+  bleibt gespeichert.
+- **Richtige Richtung:** RepeaterMap nennt die Frequenzen aus Sicht des Relais. „TX“ ist die Ausgabe und wird zur
+  Empfangsfrequenz des Kanals, „RX“ ist die Eingabe und wird zur Sendefrequenz. Die Ablage ergibt sich daraus.
+- **Subtöne von den Detailseiten:** Die Suchliste enthält keine Subtöne. Beim Übernehmen liest die CPS auf Wunsch für
+  jedes gewählte Rufzeichen dessen Detailseite und sucht in Modus-Details und Bemerkungen nach dem Subton, z. B.
+  „CTCSS 67Hz“, „ctcss:88,5“, „Subton 71,9“ oder „PL 94.8“, passend zur Ausgabefrequenz. Ein Rufton von 1750 Hz zählt
+  nicht als Subton, und Töne außerhalb der CTCSS-Liste werden verworfen statt falsch eingetragen.
+- **Nur FM:** DMR, C4FM, TETRA und andere Digitalarten sowie Bänder außer 2 m und 70 cm (z. B. 23 cm) werden
+  ausgeblendet. Der Entfernungsfilter lässt sich von 5 bis 300 km einstellen.
+- **Datei öffnen** nimmt jetzt auch eine im Browser gespeicherte Suchseite (`.html`). Die Schnittstelle mit API-Token
+  bleibt als Option erhalten.
+- **Tests** mit dem Aufbau der echten Such- und Detailseiten. Gegen eine echte Suche nach `JO41OR` geprüft: 42
+  Einträge, 22 davon FM, Subton von DB0UG (67 Hz) erkannt.
+
+### Doku
+
+- Handbuch-Abschnitt RepeaterMap und Fehlersuche, README und Datenschutz angepasst, neues Bildschirmfoto.
+
 ## [0.3.0] – 2026-12-06
 
 Funkmodus AFU/Freifunk in Firmware und CPS, dazu Grundeinstellungen, Bandplan, Frequenzpläne und RepeaterMap-Import

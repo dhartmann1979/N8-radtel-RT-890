@@ -138,4 +138,30 @@ void main() {
     expect(addChannels(cp, freifunkChannels()), 22);
     expect(addChannels(cp, freifunkChannels()), 0);
   });
+
+  test('RepeaterMap-Suche ohne Token: Tabelle lesen, Ein-/Ausgabe richtig herum', () {
+    final l = parseRepeaterMapSearch(File('test/fixtures/repeatermap_search.html').readAsStringSync());
+    expect(l.length, 4);
+    final hx = l.first;
+    expect(hx.call, 'DB0HX');
+    expect(hx.qth, 'Höxter');
+    expect(hx.rxHz, 439287500); // Ausgabe des Relais = unsere Empfangsfrequenz
+    expect(hx.txHz, 431687500); // Eingabe = unsere Sendefrequenz
+    expect(hx.distance, 11.8);
+    expect(hx.lat, closeTo(51.7652, 1e-6));
+    expect(l.where((r) => r.analog).length, 3); // DMR fällt weg
+    final ch = l[3].toChannel();
+    expect(ch.offsetHz, -600000);
+  });
+
+  test('RepeaterMap-Detailseite: Subton aus Bemerkungen oder Modus-Details, Rufton 1750 ignoriert', () {
+    final html = File('test/fixtures/repeatermap_detail.html').readAsStringSync();
+    expect(parseRepeaterMapTone(html, 439025000), 67.0);
+    expect(parseRepeaterMapTone(html, 145687500), 88.5);
+    expect(parseRepeaterMapTone(html, 438837500), isNull); // DMR ohne Ton
+    expect(parseRepeaterMapTone(html, 145500000), isNull); // nicht auf der Seite
+    final r = Repeater(call: 'DB0UG', rxHz: 439025000, txHz: 431425000)..ctcss = 67.0;
+    expect(r.toChannel().txTone.label, '67.0');
+    expect((Repeater(call: 'X', rxHz: 439025000, txHz: 431425000)..ctcss = 66.6).toChannel().txTone.isOff, isTrue);
+  });
 }

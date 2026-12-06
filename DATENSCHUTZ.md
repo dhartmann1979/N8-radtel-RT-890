@@ -15,9 +15,11 @@ Einstellungen speichert das Funkgerät in seinem eigenen Speicher.
 - **Internet:** Die CPS baut nur dann eine Verbindung auf, wenn du beim Flashen die Quelle *Neueste von GitHub*
   wählst. Dann ruft sie die Release-Daten über die GitHub-API ab und lädt die Firmware von GitHub. Dabei sieht GitHub
   deine IP-Adresse. Es gelten die [Datenschutzhinweise von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement).
-- **RepeaterMap:** Nur wenn du unter *Pläne & Import › RepeaterMap* auf *Online laden* klickst, fragt die CPS
-  repeatermap.de ab. Gesendet werden dein API-Token und, falls du einen Locator angibst, die daraus berechnete
-  Position mit dem Umkreis. Dabei sieht repeatermap.de deine IP-Adresse. Der Token liegt verschlüsselt in der Datenbank.
+- **RepeaterMap:** Nur wenn du unter *Pläne & Import › RepeaterMap* auf *Suchen* klickst, ruft die CPS die öffentliche
+  Suchseite von repeatermap.de mit deinem Suchbegriff auf, z. B. deinem Locator. Beim Übernehmen mit Subtönen ruft sie
+  zusätzlich die Detailseiten der gewählten Rufzeichen auf. Nutzt du die Schnittstelle mit API-Token, werden der Token
+  und die aus dem Locator berechnete Position mit dem Umkreis gesendet; der Token liegt verschlüsselt in der Datenbank.
+  In allen Fällen sieht repeatermap.de deine IP-Adresse.
 - **Keine Telemetrie,** keine Werbung, keine Konten.
 
 ## Python-Flasher

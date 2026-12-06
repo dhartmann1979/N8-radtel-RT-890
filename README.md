@@ -74,7 +74,8 @@
   Codeplugs festlegen.
 - **Bandplan, Frequenzpläne, RepeaterMap:** Bandplan nach IARU Region 1 eingebaut, eigene Pläne als CSV/JSON. Die
   Kanalliste zeigt das Segment jeder Sendefrequenz. Kanallisten als CSV oder CHIRP-CSV ein- und ausgeben. FM-Relais
-  aus repeatermap.de im Umkreis deines Locators übernehmen (online mit API-Token oder aus einer Datei).
+  aus repeatermap.de im Umkreis deines Locators übernehmen, ohne Anmeldung über die öffentliche Suche, mit
+  Subtönen aus den Detailseiten.
 - **SPI-Backup** der 4 MB mit Prüfsummen-Datei.
 - **Verschlüsselte Datenbank** (SQLite3MultipleCiphers, ChaCha20-Poly1305) für Projekte, Einstellungen und Protokoll.
   Das Salz legt ein Schritt-für-Schritt-Assistent an, ein Passwort ist optional.

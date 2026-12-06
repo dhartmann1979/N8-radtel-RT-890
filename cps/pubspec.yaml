@@ -5,7 +5,7 @@ description: "N8-radtel-RT-890 – CPS, Kanaleditor und Flasher für das Radtel 
 publish_to: 'none'
 
 # Die App-Version folgt der Firmware (N8_VERSION im Makefile)
-version: 0.3.0+5
+version: 0.3.1+6
 
 environment:
   sdk: ^3.9.0

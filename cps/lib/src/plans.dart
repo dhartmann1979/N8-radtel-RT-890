@@ -293,7 +293,7 @@ class Repeater {
   final String call, qth, mode, locator;
   final int rxHz, txHz;
   final double? lat, lon;
-  final double? ctcss;
+  double? ctcss; // Subton beim Senden; aus der Detailseite nachgeladen, wenn die Liste keinen hat
   double? distance;
   Repeater({
     required this.call,
@@ -314,9 +314,18 @@ class Repeater {
         rxHz: rxHz,
         txHz: txHz,
         name: call.length > 10 ? call.substring(0, 10) : call,
-        txTone: ctcss != null ? Tone.parse(ctcss!.toStringAsFixed(1)) : Tone.off,
+        txTone: _tone(ctcss),
         narrow: narrow,
       );
+}
+
+Tone _tone(double? hz) {
+  if (hz == null) return Tone.off;
+  try {
+    return Tone.parse(hz.toStringAsFixed(1));
+  } catch (_) {
+    return Tone.off; // kein Standard-CTCSS-Ton: lieber ohne als falsch
+  }
 }
 
 double? _num(Object? v) => v == null ? null : double.tryParse('$v'.replaceAll(',', '.'));
@@ -380,3 +389,107 @@ List<Repeater> demoRepeaters() => [
       Repeater(call: 'DB0LIP', rxHz: 438725000, txHz: 431125000, qth: 'Detmold', locator: 'JO41JW', lat: 51.93, lon: 8.88, ctcss: 67.0),
       Repeater(call: 'DB0NIE', rxHz: 145600000, txHz: 145000000, qth: 'Nienburg', locator: 'JO42JP', lat: 52.64, lon: 9.21, ctcss: 88.5),
     ];
+
+
+// ---------------------------------------------------------------- RepeaterMap ohne Token: die öffentliche Suche
+
+String _html(String s) => s
+    .replaceAll(RegExp(r'<[^>]+>'), ' ')
+    .replaceAll('&nbsp;', ' ')
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#039;', "'")
+    .replaceAllMapped(RegExp(r'&#(\d+);'), (m) => String.fromCharCode(int.parse(m.group(1)!)))
+    .replaceAllMapped(RegExp(r'&([a-zA-Z]+);'), (m) => _entities[m.group(1)] ?? m.group(0)!)
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
+
+const _entities = {
+  'auml': 'ä', 'ouml': 'ö', 'uuml': 'ü', 'Auml': 'Ä', 'Ouml': 'Ö', 'Uuml': 'Ü', 'szlig': 'ß',
+  'eacute': 'é', 'egrave': 'è', 'aacute': 'á', 'agrave': 'à', 'ccedil': 'ç', 'ndash': '–', 'mdash': '—', 'deg': '°',
+};
+
+/// Ergebnisseite von https://repeatermap.de/search.php?q=… lesen. Die Seite listet RX und TX aus Sicht des
+/// Relais: „RX“ ist die Eingabe (unsere Sendefrequenz), „TX“ die Ausgabe (unsere Empfangsfrequenz).
+/// Spalten: Rufzeichen | RX (MHz) | TX (MHz) | Mode | QTH | Locator | Entfernung (km) | Karte
+List<Repeater> parseRepeaterMapSearch(String html) {
+  final out = <Repeater>[];
+  final body = RegExp(r'<tbody>(.*?)</tbody>', dotAll: true).firstMatch(html)?.group(1) ?? '';
+  for (final row in RegExp(r'<tr[^>]*>(.*?)</tr>', dotAll: true).allMatches(body)) {
+    final raw = [for (final c in RegExp(r'<td[^>]*>(.*?)</td>', dotAll: true).allMatches(row.group(1)!)) c.group(1)!];
+    if (raw.length < 7) continue;
+    final cells = raw.map(_html).toList();
+    final inMhz = _num(cells[1]), outMhz = _num(cells[2]);
+    if (inMhz == null || outMhz == null || outMhz <= 0) continue;
+    // Koordinaten aus dem Kartenlink „index.php#12/51.7652/9.3702“
+    final geo = RegExp(r'#\d+/(-?\d+(?:\.\d+)?)/(-?\d+(?:\.\d+)?)').firstMatch(raw.length > 7 ? raw[7] : raw[1]);
+    out.add(Repeater(
+      call: cells[0].toUpperCase(),
+      rxHz: (outMhz * 1000000).round(),
+      txHz: (inMhz * 1000000).round(),
+      mode: cells[3],
+      qth: cells[4],
+      locator: cells[5].toUpperCase(),
+      lat: geo == null ? null : double.parse(geo.group(1)!),
+      lon: geo == null ? null : double.parse(geo.group(2)!),
+    )..distance = _num(cells[6]));
+  }
+  return out;
+}
+
+/// Subton aus Modus-Details oder Bemerkungen einer Detailseite (detail.php?callsign=…), passend zur Ausgabe
+/// [outputHz]. Erkannt werden z. B. „CTCSS 67Hz“, „ctcss:71.9“, „Subton 88,5 Hz“, „PL 94.8“, „Ton 77.0“.
+/// „Rufton 1750 Hz“ ist kein Subton und wird ignoriert.
+double? parseRepeaterMapTone(String html, int outputHz) {
+  final body = RegExp(r'<tbody>(.*?)</tbody>', dotAll: true).firstMatch(html)?.group(1) ?? '';
+  final tone = RegExp(r'\b(?:ctcss|subton|pl|ton)\s*[:=]?\s*(\d{2,3}(?:[.,]\d)?)(?!\d)\s*(?:hz)?', caseSensitive: false);
+  for (final row in RegExp(r'<tr[^>]*>(.*?)</tr>', dotAll: true).allMatches(body)) {
+    final cells = [for (final c in RegExp(r'<td[^>]*>(.*?)</td>', dotAll: true).allMatches(row.group(1)!)) c.group(1)!];
+    if (cells.length < 6) continue;
+    final out = _num(_html(cells[0]));
+    if (out == null || (out * 1000000).round() != outputHz) continue;
+    final text = '${cells[4]} ${cells[5]}'.replaceAll(RegExp(r'title="[^"]*"'), '');
+    final m = tone.firstMatch(_html(text));
+    if (m == null) continue;
+    final v = double.parse(m.group(1)!.replaceAll(',', '.'));
+    if (v >= 60 && v <= 260) return v;
+  }
+  return null;
+}
+
+Future<String> _getText(Uri uri) async {
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+  try {
+    final req = await client.getUrl(uri);
+    req.headers.set(HttpHeaders.userAgentHeader, 'N8-RT-890-CPS');
+    final res = await req.close().timeout(const Duration(seconds: 30));
+    final body = await res.transform(utf8.decoder).join();
+    if (res.statusCode != 200) throw StateError('repeatermap.de antwortet mit HTTP ${res.statusCode}.');
+    return body;
+  } finally {
+    client.close(force: true);
+  }
+}
+
+/// Öffentliche Suche auf repeatermap.de, ohne Token: 6-stelliger Locator (Relais im Umkreis von 50 km),
+/// Rufzeichen, QTH, Frequenz in MHz oder Ortsname
+Future<List<Repeater>> searchRepeaterMap(String query) async =>
+    parseRepeaterMapSearch(await _getText(Uri.https('repeatermap.de', '/search.php', {'q': query.trim()})));
+
+/// Subtöne für die gewählten FM-Relais von ihren Detailseiten holen (eine Seite je Rufzeichen)
+Future<void> fetchRepeaterMapTones(List<Repeater> list, {void Function(int done, int total)? progress}) async {
+  final calls = {for (final r in list) if (r.ctcss == null && r.call.isNotEmpty) r.call}.toList();
+  for (final (i, call) in calls.indexed) {
+    try {
+      final html = await _getText(Uri.https('repeatermap.de', '/detail.php', {'callsign': call}));
+      for (final r in list.where((r) => r.call == call && r.ctcss == null)) {
+        r.ctcss = parseRepeaterMapTone(html, r.rxHz);
+      }
+    } catch (_) {
+      // ohne Subton weiter; die Liste bleibt nutzbar
+    }
+    progress?.call(i + 1, calls.length);
+  }
+}

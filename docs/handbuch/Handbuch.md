@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../../assets/brand/banner.png" width="640" alt="N8 radtel RT-890"></p>
 
-Version 0.3.0 · Platine PCB 2.0 · Firmware-Varianten **Standard** (Default) und **APRS** · N8 RT-890 CPS für Windows,
+Version 0.3.1 · Platine PCB 2.0 · Firmware-Varianten **Standard** (Default) und **APRS** · N8 RT-890 CPS für Windows,
 Linux und macOS
 
 > [!WARNING]
@@ -368,13 +368,22 @@ Mit *CSV speichern* exportierst du alle Kanäle.
 
 **Pläne & Import › RepeaterMap** holt Relais von [repeatermap.de](https://repeatermap.de):
 
-1. **Online:** Die Schnittstelle von RepeaterMap braucht einen **API-Token**. Den vergibt der Betreiber auf Anfrage
-   (Kontaktformular unter repeatermap.de › Impressum). Die CPS speichert ihn verschlüsselt in der Datenbank. Ohne
-   Token kannst du eine JSON-Datei von RepeaterMap öffnen.
-2. **Filter:** eigener Locator (vorbelegt aus dem APRS-Standort), Umkreis 10–300 km, 2 m und/oder 70 cm. Es erscheinen
-   nur **FM-Relais**, denn DMR-Relais kann das RT-890 nicht nutzen.
-3. Relais anhaken und **als Kanäle eintragen**. Name = Rufzeichen, Ablage aus Ein- und Ausgabe, Subton beim Senden,
-   sofern RepeaterMap einen angibt. *Als schmal* legt die Kanäle mit 12,5 kHz an.
+1. **Suchen – ohne Anmeldung und ohne Token:** Gib einen **6-stelligen Locator** ein, z. B. `JO41OR`. RepeaterMap
+   liefert dann alle Relais im Umkreis von 50 km um die Mitte des Feldes, mit Entfernung. Ebenso gehen Rufzeichen,
+   QTH, Ortsname oder eine Frequenz in MHz. Die CPS fragt dafür die öffentliche Suchseite
+   `https://repeatermap.de/search.php?q=…` ab. Vorbelegt ist der APRS-Standort, die letzte Suche bleibt gespeichert.
+2. **Filter:** höchstens x km, 2 m und/oder 70 cm. Es erscheinen nur **FM-Relais**, denn DMR, C4FM, TETRA und andere
+   Digitalarten kann das RT-890 nicht.
+3. **Subtöne:** Die Suchliste enthält keine Subtöne. Ist *Subtöne von den Detailseiten holen* an, liest die CPS beim
+   Übernehmen für jedes gewählte Rufzeichen dessen Detailseite und sucht in Modus-Details und Bemerkungen nach Angaben
+   wie „CTCSS 67Hz“, „ctcss:88,5“, „Subton 71,9“ oder „PL 94.8“. Ein Rufton von 1750 Hz zählt nicht als Subton. Wer
+   keinen Subton angibt, bekommt einen Kanal ohne Ton.
+4. Relais anhaken und **als Kanäle eintragen**. Name = Rufzeichen, Empfang auf der Ausgabe, Senden auf der Eingabe des
+   Relais (RepeaterMap nennt diese Werte aus Sicht des Relais „TX“ und „RX“). *Als schmal* legt die Kanäle mit
+   12,5 kHz an.
+
+Wer einen API-Token von RepeaterMap hat, kann unter *Mit API-Token (optional)* auch die Schnittstelle nutzen. Ohne
+Internet geht *Datei öffnen*: Das kann eine gespeicherte Suchseite (`.html`) oder eine JSON-Datei sein.
 
 Bitte Subton und Ablage vor dem ersten Senden prüfen: Nicht jeder Eintrag ist aktuell.
 
@@ -408,7 +417,8 @@ Ohne Argumente öffnet er eine kleine Oberfläche im N8-Design.
 | Keine APRS-Pakete | Steht 144,800 MHz im **aktiven** VFO? Ist „APRS Empfang“ an? Sind Pakete hörbar? Bandbreite Schmal probieren, Antenne prüfen. |
 | Keine Entfernung bei APRS | „APRS Standort“ setzen (Locator mit Buchstaben). |
 | Freifunk: PTT tut nichts, rotes F | Kein PMR446-/Freenet-Kanal, nicht FM schmal oder Relaisablage aktiv. Im Freifunk sendet das Gerät nur dort. |
-| RepeaterMap: „lehnt den Token ab“ | Token prüfen (wie vom Betreiber erhalten, ohne Leerzeichen) oder eine JSON-Datei verwenden. |
+| RepeaterMap: „Keine Relais gefunden“ | Locator 6-stellig eingeben (z. B. JO41OR), 4-stellige Locatoren kennt die Suche nicht. |
+| RepeaterMap: „nicht erreichbar“ | Internetverbindung prüfen oder die Suchseite im Browser speichern und mit *Datei öffnen* laden. |
 | S-Meter zuckt bei Scannen | Normal: Beim Kanalwechsel fängt die Glättung neu an. |
 
 ## 14. Zurück zur Werks-Firmware
