@@ -335,6 +335,19 @@ int main(int argc, char **argv)
 	DISPLAY_Fill(8, 16, 40, 41, COLOR_BLUE);
 	Save(Dir, "einstellung");
 
+	// System > Funkmodus: AFU / Freifunk
+	gN8Group = 9;
+	gMenuIndex = N8_GroupFirst(9);
+	N8_DrawSettingTitle();
+	DISPLAY_Fill(0, 159, 0, 55, COLOR_BACKGROUND);
+	DrawText(24, 48, " AFU", COLOR_FOREGROUND);
+	DrawText(24, 24, " Freifunk", COLOR_FOREGROUND);
+	DISPLAY_Fill(8, 16, 16, 17, COLOR_BLUE);
+	Save(Dir, "funkmodus");
+	gN8Grid = false;
+	N8_DrawList();
+	Save(Dir, "menue-system");
+
 	Theme(false);
 	gScreenMode = SCREEN_MAIN;
 	UI_DrawMain(false);

@@ -364,7 +364,78 @@ class Codeplug {
     _aprsInit();
     _setText(ext + 0x16, 6, v.trim().toUpperCase());
   }
+
+  // ------------------------------------------------------------------ Funkmodus AFU / Freifunk (ext 0x1C..0x1F)
+
+  static const ffMagic = 0x5A;
+  static const ffPmrDefault = 50, ffFreenetDefault = 100;
+
+  bool get ffInitialised => image[ext + 0x1C] == ffMagic;
+  void _ffInit() {
+    if (ffInitialised) return;
+    image[ext + 0x1C] = ffMagic;
+    image[ext + 0x1D] = 0; // AFU
+    image[ext + 0x1E] = ffPmrDefault;
+    image[ext + 0x1F] = ffFreenetDefault;
+  }
+
+  /// true = Freifunk (Senden nur PMR446/Freenet, FM schmal, Leistung begrenzt), false = AFU
+  bool get freifunk => ffInitialised && _bit(ext + 0x1D, 0);
+  set freifunk(bool v) {
+    _ffInit();
+    _setBit(ext + 0x1D, 0, v);
+  }
+
+  int _pct(int at, int def) => !ffInitialised || image[at] == 0 || image[at] > 100 ? def : image[at];
+
+  /// Leistung auf PMR446 in % des kalibrierten „Niedrig“-Bias (1–100)
+  int get ffPmrPercent => _pct(ext + 0x1E, ffPmrDefault);
+  set ffPmrPercent(int v) {
+    _ffInit();
+    image[ext + 0x1E] = v.clamp(1, 100);
+  }
+
+  /// Leistung auf Freenet in % des kalibrierten „Niedrig“-Bias (1–100)
+  int get ffFreenetPercent => _pct(ext + 0x1F, ffFreenetDefault);
+  set ffFreenetPercent(int v) {
+    _ffInit();
+    image[ext + 0x1F] = v.clamp(1, 100);
+  }
+
+  // ------------------------------------------------------------------ Grundeinstellungen (alles außer den Kanälen)
+
+  /// Bereich der Kanäle 1–999 und der beiden VFOs im Abbild: bleibt beim Übernehmen von Grundeinstellungen unberührt
+  static const channelsEnd = channelBase + (channelCount + 2) * channelSize;
+
+  /// Grundeinstellungen als eigenes Abbild (Kanalbereich leer)
+  Uint8List settingsSnapshot() {
+    encode();
+    final s = Uint8List.fromList(image);
+    s.fillRange(channelBase, channelsEnd, 0xFF);
+    return s;
+  }
+
+  /// Grundeinstellungen aus einem Abbild übernehmen; Kanäle und VFOs bleiben
+  void applySettings(Uint8List snapshot) {
+    if (snapshot.length != imageSize) throw FormatException('Grundeinstellungen haben $imageSize Byte, nicht ${snapshot.length}');
+    image.setRange(0, channelBase, snapshot);
+    image.setRange(channelsEnd, imageSize, snapshot, channelsEnd);
+  }
 }
+
+/// Freenet (Deutschland): 6 Kanäle
+const freenetHz = [149025000, 149037500, 149050000, 149087500, 149100000, 149112500];
+
+/// PMR446: 16 Kanäle, 446,00625 MHz + n × 12,5 kHz
+final pmrHz = [for (var i = 0; i < 16; i++) 446006250 + i * 12500];
+
+/// Dienst einer Sendefrequenz im Funkmodus Freifunk (wie app/freifunk.c der Firmware)
+enum FfBand { none, pmr446, freenet }
+
+FfBand ffBandOf(int hz) => pmrHz.contains(hz) ? FfBand.pmr446 : (freenetHz.contains(hz) ? FfBand.freenet : FfBand.none);
+
+/// Darf dieser Kanal im Funkmodus Freifunk senden? Nur PMR446/Freenet, nur FM schmal (wie die Firmware prüft)
+bool ffTxAllowed(Channel c) => ffBandOf(c.txHz) != FfBand.none && c.narrow && c.modulation == Modulation.fm;
 
 /// Freifunk-Kanäle für Deutschland: PMR446 (16 Kanäle, 12,5 kHz) und Freenet (6 Kanäle)
 List<Channel> freifunkChannels({bool pmr = true, bool freenet = true}) => [
@@ -372,7 +443,7 @@ List<Channel> freifunkChannels({bool pmr = true, bool freenet = true}) => [
         for (var i = 0; i < 16; i++)
           Channel(rxHz: 446006250 + i * 12500, name: 'PMR ${i + 1}', narrow: true, lowPower: true),
       if (freenet)
-        for (final (i, f) in const [149025000, 149031250, 149037500, 149043750, 149050000, 149056250].indexed)
+        for (final (i, f) in freenetHz.indexed)
           Channel(rxHz: f, name: 'Freenet ${i + 1}', narrow: true, lowPower: true),
     ];
 

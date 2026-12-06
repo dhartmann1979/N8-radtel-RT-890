@@ -301,7 +301,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
     return PageFrame(title: 'Projekte', actions: [
       OutlinedButton.icon(
         onPressed: () {
-          s.setCodeplug(Codeplug.empty(), name: 'Neuer Codeplug');
+          s.setCodeplug(s.newCodeplug(), name: 'Neuer Codeplug');
           widget.go('channels');
         },
         icon: const Icon(Icons.add),

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import 'codeplug.dart';
 import 'db.dart';
+import 'plans.dart';
 
 class AppState extends ChangeNotifier {
   final N8Db db;
@@ -20,6 +21,40 @@ class AppState extends ChangeNotifier {
 
   AppState(this.db, this.dataDir, this.config) {
     port = db.setting('port');
+    final bp = db.setting('bandplan');
+    if (bp != null) {
+      try {
+        bandPlan = BandPlan.parse(bp);
+        bandPlanCustom = true;
+      } catch (_) {}
+    }
+  }
+
+  /// Bandplan für die Kanalliste: eingebaut (IARU R1) oder importiert (in der Datenbank gespeichert)
+  BandPlan bandPlan = iaruR1;
+  bool bandPlanCustom = false;
+
+  void setBandPlan(BandPlan? p) {
+    bandPlan = p ?? iaruR1;
+    bandPlanCustom = p != null;
+    if (p != null) {
+      db.setSetting('bandplan', p.toJsonText());
+    } else {
+      db.db.execute("DELETE FROM settings WHERE key = 'bandplan'");
+    }
+    notifyListeners();
+  }
+
+  /// Neuer Codeplug wie nach dem Werksreset, mit der Voreinstellung (Grundeinstellungen), falls festgelegt
+  Codeplug newCodeplug() {
+    final cp = Codeplug.empty();
+    final name = db.setting('presetDefault');
+    final data = name == null ? null : db.preset(name);
+    if (data != null) {
+      cp.applySettings(data);
+      log('Neuer Codeplug mit Grundeinstellungen „$name“');
+    }
+    return cp;
   }
 
   void setPort(String? p) {

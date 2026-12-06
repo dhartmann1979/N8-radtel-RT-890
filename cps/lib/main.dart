@@ -16,6 +16,7 @@ import 'src/state.dart';
 import 'ui/pages_codeplug.dart';
 import 'ui/pages_device.dart';
 import 'ui/pages_firmware.dart';
+import 'ui/pages_plans.dart';
 import 'ui/pages_system.dart';
 import 'ui/theme.dart';
 
@@ -52,7 +53,14 @@ class _N8AppState extends State<N8App> {
     }
     if (config != null && !config!.password) _open('');
     if (shot != null && shot != 'wizard' && state != null) {
-      state!.setCodeplug(demoCodeplug(), name: 'Minden & Umgebung');
+      final demo = demoCodeplug();
+      if (shot == 'radiomode') demo.freifunk = true;
+      state!.setCodeplug(demo, name: 'Minden & Umgebung');
+      if (shot == 'presets') {
+        state!.db.savePreset('Mobil', demo.settingsSnapshot());
+        state!.db.savePreset('Freifunk Familie', (demoCodeplug()..freifunk = true).settingsSnapshot());
+        state!.db.setSetting('presetDefault', 'Mobil');
+      }
       state!.port = '/dev/ttyUSB0';
       state!.dirty = false;
     }
@@ -296,7 +304,14 @@ const navTree = [
     NavItem('general', 'Allgemein', Icons.badge_outlined),
     NavItem('channels', 'Kanäle', Icons.radio),
     NavItem('aprs', 'APRS-Empfang', Icons.location_on_outlined),
+    NavItem('radiomode', 'Funkmodus AFU/Freifunk', Icons.swap_horiz),
     NavItem('freifunk', 'Freifunk-Kanäle', Icons.wifi_tethering),
+    NavItem('presets', 'Grundeinstellungen', Icons.tune),
+  ]),
+  NavGroup('Pläne & Import', Icons.map_outlined, [
+    NavItem('bandplan', 'Bandplan', Icons.straighten),
+    NavItem('freqplans', 'Frequenzpläne (CSV)', Icons.table_rows_outlined),
+    NavItem('repeatermap', 'RepeaterMap', Icons.cell_tower),
   ]),
   NavGroup('Firmware', Icons.memory, [
     NavItem('flash', 'Firmware flashen', Icons.system_update_alt),
@@ -350,6 +365,16 @@ class _ShellState extends State<Shell> {
         return AprsPage(state: s, go: go);
       case 'freifunk':
         return FreifunkPage(state: s, go: go);
+      case 'radiomode':
+        return RadioModePage(state: s, go: go);
+      case 'presets':
+        return PresetsPage(state: s, go: go);
+      case 'bandplan':
+        return BandplanPage(state: s, go: go);
+      case 'freqplans':
+        return FreqPlanPage(state: s, go: go);
+      case 'repeatermap':
+        return RepeaterMapPage(state: s, go: go);
       case 'flash':
         return FlashPage(state: s);
       case 'backup':

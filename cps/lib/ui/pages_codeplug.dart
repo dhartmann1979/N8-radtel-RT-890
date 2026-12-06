@@ -133,7 +133,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
   String filter = '';
   bool showEmpty = false;
 
-  static const _cols = [44.0, 120.0, 100.0, 90.0, 90.0, 70.0, 70.0, 80.0, 150.0];
+  static const _cols = [44.0, 120.0, 100.0, 90.0, 90.0, 70.0, 70.0, 80.0, 110.0, 230.0];
 
   Widget _row(List<Widget> cells, {Color? color, VoidCallback? onTap, bool head = false}) => InkWell(
     onTap: onTap,
@@ -146,6 +146,27 @@ class _ChannelsPageState extends State<ChannelsPage> {
       ]),
     ),
   );
+
+  /// Bandplan-Segment der Sendefrequenz; im Freifunk zusätzlich „nur RX“, wenn die Firmware hier nicht senden lässt
+  Widget _planCell(Codeplug cp, Channel ch) {
+    if (cp.freifunk && !ffTxAllowed(ch)) {
+      return const Tooltip(
+        message: 'Funkmodus Freifunk: Senden nur auf PMR446/Freenet mit FM schmal',
+        child: Text('nur RX (Freifunk)', style: TextStyle(color: n8Warn)),
+      );
+    }
+    final ff = ffBandOf(ch.txHz);
+    if (ff != FfBand.none) return Text(ff == FfBand.pmr446 ? 'PMR446' : 'Freenet', style: const TextStyle(color: n8Dim));
+    final seg = widget.state.bandPlan.segmentOf(ch.txHz);
+    final ham = ch.txHz >= 144000000 && ch.txHz < 146000000 || ch.txHz >= 430000000 && ch.txHz < 440000000;
+    if (seg == null) {
+      return Text(ham ? 'außerhalb des Plans' : '–', style: TextStyle(color: ham ? n8Warn : n8Dim), overflow: TextOverflow.ellipsis);
+    }
+    return Tooltip(
+      message: '${formatMHz(seg.fromHz)}–${formatMHz(seg.toHz)} ${seg.note}',
+      child: Text(seg.usage, style: const TextStyle(color: n8Dim), overflow: TextOverflow.ellipsis),
+    );
+  }
 
   Future<void> _edit(int index) async {
     final cp = widget.state.codeplug!;
@@ -211,6 +232,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
                 Text('TX-Ton', style: TextStyle(color: n8Blue, fontWeight: FontWeight.w600)),
                 Text('Leistung', style: TextStyle(color: n8Blue, fontWeight: FontWeight.w600)),
                 Text('Scanlisten', style: TextStyle(color: n8Blue, fontWeight: FontWeight.w600)),
+                Text('Bandplan (TX)', style: TextStyle(color: n8Blue, fontWeight: FontWeight.w600)),
                 SizedBox(),
               ]),
               const Divider(height: 1),
@@ -237,6 +259,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
                             Text(ch.txTone.label, style: ch.txTone.isOff ? dim : null),
                             Text(ch.lowPower ? 'Niedrig' : 'Hoch'),
                             Text(lists.isEmpty ? '–' : lists, style: dim),
+                            _planCell(cp, ch),
                             Align(
                               alignment: Alignment.centerRight,
                               child: IconButton(
@@ -518,7 +541,7 @@ class _FreifunkPageState extends State<FreifunkPage> {
             contentPadding: EdgeInsets.zero,
             value: freenet,
             onChanged: (v) => setState(() => freenet = v ?? false),
-            title: const Text('Freenet – 6 Kanäle, 149,025–149,05625 MHz'),
+            title: const Text('Freenet – 6 Kanäle, 149,0250–149,1125 MHz'),
           ),
           const SizedBox(height: 8),
           Align(

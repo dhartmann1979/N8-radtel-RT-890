@@ -93,6 +93,7 @@ class N8Db {
         updated TEXT NOT NULL, image BLOB NOT NULL);
       CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY, at TEXT NOT NULL, text TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS presets (name TEXT PRIMARY KEY, updated TEXT NOT NULL, data BLOB NOT NULL);
     ''');
     return N8Db._(db);
   }
@@ -137,6 +138,26 @@ class N8Db {
   }
 
   void deleteProject(int id) => db.execute('DELETE FROM projects WHERE id = ?', [id]);
+
+  // Grundeinstellungen (alles außer den Kanälen), benannt; „presetDefault“ in settings = Vorgabe für neue Codeplugs
+
+  List<(String, DateTime)> presets() => db
+      .select('SELECT name, updated FROM presets ORDER BY name')
+      .map((r) => (r['name'] as String, DateTime.parse(r['updated'] as String)))
+      .toList();
+
+  void savePreset(String name, Uint8List data) => db.execute(
+      'INSERT OR REPLACE INTO presets (name, updated, data) VALUES (?, ?, ?)', [name, DateTime.now().toIso8601String(), data]);
+
+  Uint8List? preset(String name) {
+    final r = db.select('SELECT data FROM presets WHERE name = ?', [name]);
+    return r.isEmpty ? null : r.first['data'] as Uint8List;
+  }
+
+  void deletePreset(String name) {
+    db.execute('DELETE FROM presets WHERE name = ?', [name]);
+    if (setting('presetDefault') == name) db.execute("DELETE FROM settings WHERE key = 'presetDefault'");
+  }
 
   void addLog(String text) {
     db.execute('INSERT INTO log (at, text) VALUES (?, ?)', [DateTime.now().toIso8601String(), text]);
