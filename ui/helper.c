@@ -29,6 +29,7 @@
 #include "radio/settings.h"
 #include "ui/font.h"
 #include "ui/gfx.h"
+#include "app/freifunk.h"
 #include "ui/helper.h"
 #include "ui/vfo.h"
 
@@ -531,6 +532,10 @@ void UI_DrawTxPower(uint8_t Vfo, bool bTxBlocked)
 	if (gSettings.bTxLock) {
 		gColorForeground = bTxBlocked ? COLOR_RED : COLOR_GREY;
 		Power = CHAR_TX_LOCK;
+	} else if (FREIFUNK_ACTIVE()) {
+		// F = Freifunk (power limited); red while a transmission was refused (not a PMR446/Freenet channel)
+		gColorForeground = bTxBlocked ? COLOR_RED : COLOR_BLUE;
+		Power = 'F';
 	} else if (gVfoState[Vfo].bIsLowPower) {
 		gColorForeground = COLOR_RED;
 		Power = 'L';

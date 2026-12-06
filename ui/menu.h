@@ -26,6 +26,7 @@ void UI_DrawSettingRoger(uint8_t Index);
 void UI_DrawDtmfMode(uint8_t Index);
 void UI_DrawDtmfSelect(uint8_t Index);
 void UI_DrawToggle(void);
+void UI_DrawRadioMode(void);
 void UI_DrawSettingArrow(uint8_t Selection);
 void UI_DrawDtmfInterval(uint8_t Interval);
 void UI_DrawDtmfDelay(uint8_t Delay);

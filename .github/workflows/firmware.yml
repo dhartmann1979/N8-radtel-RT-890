@@ -26,6 +26,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc-arm-none-eabi libnewlib-arm-none-eabi
       - name: APRS-Decoder (PC)
         run: cc -Wall -Wextra -I. -DAPRS_HOST_TEST -o t tests/aprs_host/test_aprs.c app/aprs.c && ./t
+      - name: Funkmodus Freifunk (PC)
+        run: cc -Wall -Wextra -I. -o tff tests/freifunk_host/test_freifunk.c app/freifunk.c && ./tff
       - name: Firmware bauen (Standard und APRS)
         run: make release
       - uses: actions/setup-python@v5

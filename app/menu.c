@@ -18,6 +18,7 @@
 #include "ui/n8.h"
 #include "app/aprs.h"
 #include "app/css.h"
+#include "app/freifunk.h"
 #include "app/menu.h"
 #include "app/radio.h"
 #include "app/t9.h"
@@ -119,6 +120,7 @@ static const char Menu[][14] = {
 	"DTMF-Auswahl  ",
 	"DTMF-Anzeige  ",
 	"Eigene ID     ",
+	"Funkmodus     ",
 #ifdef ENABLE_APRS
 	"APRS Empfang  ",
 #endif
@@ -402,6 +404,12 @@ void MENU_AcceptSetting(void)
 
 	case MENU_SAVE_MODE:
 		gSettings.SaveMode = gSettingIndex;
+		SETTINGS_SaveGlobals();
+		break;
+
+	case MENU_RADIO_MODE:
+		FREIFUNK_Init();
+		gExtendedSettings.FfMode = gSettingIndex;
 		SETTINGS_SaveGlobals();
 		break;
 
@@ -826,6 +834,12 @@ void MENU_DrawSetting(void)
 	case MENU_SAVE_MODE:
 		gSettingIndex = gSettings.SaveMode;
 		UI_DrawToggle();
+		break;
+
+	case MENU_RADIO_MODE:
+		FREIFUNK_Init();
+		gSettingIndex = gExtendedSettings.FfMode;
+		UI_DrawRadioMode();
 		break;
 
 	case MENU_FREQ_STEP:

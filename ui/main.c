@@ -25,6 +25,7 @@
 #include "ui/gfx.h"
 #include "ui/helper.h"
 #include "ui/aprs.h"
+#include "app/freifunk.h"
 #include "ui/main.h"
 #include "ui/n8.h"
 #include "ui/vfo.h"
@@ -45,6 +46,10 @@ void DrawStatusBar(void)
 
 	UI_DrawStatusIcon(56, ICON_DUAL_WATCH, gSettings.DualStandby, COLOR_FOREGROUND);
 	UI_DrawStatusIcon(80, ICON_VOX, gSettings.Vox, COLOR_FOREGROUND);
+	if (FREIFUNK_ACTIVE()) {
+		gColorForeground = COLOR_BLUE;
+		UI_DrawSmallString(95, 86, "FF", 2);	// Funkmodus Freifunk
+	}
 	UI_DrawRoger();
 	UI_DrawRepeaterMode();
 	UI_DrawStatusIcon(139, ICON_BATTERY, true, COLOR_FOREGROUND);

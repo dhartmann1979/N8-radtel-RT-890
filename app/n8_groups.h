@@ -11,8 +11,8 @@ static const N8_Group_t N8Groups[N8_GROUP_COUNT] = {
 	{ MENU_LOCK_TIMER, "Tasten", N8_ICON_TASTEN },
 	{ MENU_DTMF_DELAY, "DTMF & ID", N8_ICON_DTMF },
 #ifdef ENABLE_APRS
-	{ MENU_APRS_RX, "System+APRS", N8_ICON_SYSTEM },
+	{ MENU_RADIO_MODE, "System+APRS", N8_ICON_SYSTEM },
 #else
-	{ MENU_SAVE_MODE, "System", N8_ICON_SYSTEM },
+	{ MENU_RADIO_MODE, "System", N8_ICON_SYSTEM },
 #endif
 };

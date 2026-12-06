@@ -94,6 +94,7 @@ OBJS += app/lock.o
 ifeq ($(ENABLE_MULTIBOOT), 1)
 	OBJS += app/mbselect.o
 endif
+OBJS += app/freifunk.o
 OBJS += app/menu.o
 OBJS += app/radio.o
 ifeq ($(ENABLE_REGISTER_EDIT), 1)
@@ -344,6 +345,6 @@ release:
 	rm -rf dist && mkdir -p dist
 	$(MAKE) clean && $(MAKE) ENABLE_APRS=0
 	cp firmware.bin dist/N8-RT-890-Standard-PCB2.0.bin
-	$(MAKE) clean && $(MAKE) ENABLE_APRS=1 ENABLE_FREQ_DETECTOR=0 ENABLE_SCANLIST_DISPLAY=0 ENABLE_SPECTRUM_PRESETS=0
+	$(MAKE) clean && $(MAKE) ENABLE_APRS=1 ENABLE_FREQ_DETECTOR=0 ENABLE_SCANLIST_DISPLAY=0 ENABLE_SPECTRUM_PRESETS=0 ENABLE_AM_FIX=0
 	cp firmware.bin dist/N8-RT-890-APRS-PCB2.0.bin
 	cd dist && for f in *.bin; do sha256sum $$f > $$f.sha256; done

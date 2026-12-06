@@ -81,6 +81,13 @@ void UI_DrawToggle(void)
 	UI_DrawSettingOptionEx(Toggle[1], 3, 1);
 }
 
+void UI_DrawRadioMode(void)
+{
+	DISPLAY_Fill(0, 159, 1, 55, COLOR_BACKGROUND);
+	UI_DrawSettingOptionEx("AFU", 3, 0);
+	UI_DrawSettingOptionEx("Freifunk", 8, 1);
+}
+
 void UI_DrawSettingArrow(uint8_t Selection)
 {
 	uint16_t Bitmap[6];

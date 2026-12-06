@@ -187,7 +187,13 @@ typedef struct __attribute__((packed)) {
 	uint8_t AprsBeep: 1;
 	uint8_t AprsUnused: 6;
 	char AprsLocator[6];	// Maidenhead QTH locator, e.g. "JO42GH"
-	//0x1C...
+	// 0x1C - N8-RT-890 Funkmodus (AFU / Freifunk)
+	uint8_t FfMagic;		// 0x5A once initialised; anything else = AFU with defaults
+	uint8_t FfMode: 1;		// 0 = AFU (Amateurfunk, keine Sperre), 1 = Freifunk (nur PMR446/Freenet)
+	uint8_t FfUnused: 7;
+	uint8_t FfPmrPercent;	// PA bias in Freifunk on PMR446, % of the calibrated "Niedrig" bias (1..100)
+	uint8_t FfFreenetPercent;	// same for Freenet
+	//0x20...
 } gExtendedSettings_t;
 
 extern Calibration_t gCalibration;

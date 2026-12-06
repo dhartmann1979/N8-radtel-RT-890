@@ -22,6 +22,7 @@
 	#include "app/mbselect.h"
 	#include "driver/mb_flash.h"
 #endif
+#include "app/freifunk.h"
 #include "app/radio.h"
 #include "driver/beep.h"
 #include "driver/bk4819.h"
@@ -151,7 +152,12 @@ static bool TuneTX(bool bUseMic)
 			BK4819_SetAFResponseCoefficients(true, true, 5);
 		}
 		EnableTxAmp(true);
-		BK4819_SetupPowerAmplifier(gMainVfo->bIsLowPower ? gTxPowerLevelLow : gTxPowerLevelHigh);
+		if (FREIFUNK_ACTIVE()) {
+			// Freifunk: always from the calibrated "Niedrig" bias, scaled down per service (CPS / Funkmodus)
+			BK4819_SetupPowerAmplifier(FREIFUNK_LimitBias(gTxPowerLevelLow, FREIFUNK_Band(gVfoInfo[gCurrentVfo].Frequency)));
+		} else {
+			BK4819_SetupPowerAmplifier(gMainVfo->bIsLowPower ? gTxPowerLevelLow : gTxPowerLevelHigh);
+		}
 
 		return true;
 	} else {
@@ -496,11 +502,20 @@ void RADIO_SaveCurrentVfo(void)
 	RADIO_Tune(gSettings.CurrentVfo);
 }
 
+// Freifunk: only on a PMR446/Freenet channel (the frequency that would really be sent, repeater modes
+// included), only FM narrow. Everything else is refused before the PA is touched.
+static bool FreifunkTxOk(void)
+{
+	const uint32_t Tx = gSettings.RepeaterMode ? gMainVfo->RX.Frequency : gMainVfo->TX.Frequency;
+
+	return FREIFUNK_Band(Tx) != FF_BAND_NONE && gMainVfo->bIsNarrow && gMainVfo->gModulationType == 0;
+}
+
 void RADIO_StartTX(bool bUseMic)
 {
 	// Single gate for every transmission (PTT, VOX, alarm, tone, ...).
 	// Alarms and tones keep sounding locally until a key is pressed.
-	if (gSettings.bTxLock) {
+	if (gSettings.bTxLock || (FREIFUNK_ACTIVE() && !FreifunkTxOk())) {
 		if (gScreenMode == SCREEN_MAIN) {
 			UI_DrawTxPower(gSettings.CurrentVfo, true);
 		}
