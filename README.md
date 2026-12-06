@@ -42,7 +42,7 @@
 | Datei | Inhalt |
 |---|---|
 | `N8-RT-890-Standard-PCB2.0.bin` | **Die Default-Firmware.** FM schmal/breit, AM, SSB-Empfang, Rauschsperre, CTCSS/DCS, Scanner, Spektrum, Frequenzdetektor, UKW-Radio, 999 Kanäle. |
-| `N8-RT-890-APRS-PCB2.0.bin` | Alles aus Standard plus **APRS-Empfang** mit Laufschrift, Stationsliste, Entfernung und Richtung. Frequenzdetektor und Scanlisten-Anzeige fehlen hier, weil der 59-KB-Flash sonst nicht reicht. |
+| `N8-RT-890-APRS-PCB2.0.bin` | Alles aus Standard plus **APRS-Empfang** mit Laufschrift, Stationsliste, Entfernung und Richtung. Frequenzdetektor, Scanlisten-Anzeige und AM-Fix fehlen hier, weil der 59-KB-Flash sonst nicht reicht. |
 
 - **N8-Design wie beim N8-GD-88:** Nachtschwarz, Weiß und N8-Blau `#5ac8fa`. In der Statuszeile sitzt das
   Mondsichel-Logo mit einer blauen Linie darunter. Das Startbild zeigt Mondsichel, Sterne, „N8“, Modell,
@@ -54,6 +54,9 @@
 - **Butterweiches S-Meter:** 50 Messungen pro Sekunde und Balken in Subpixel-Schritten. Der Balken steigt schnell und
   klingt sanft ab. Der Spitzenwert bleibt kurz stehen und sinkt dann langsam. Die Skala ist dezent, über S9 wird der
   Balken weiß.
+- **Funkmodus AFU / Freifunk** (Menü › System › Funkmodus): AFU sendet wie gewohnt. Freifunk sendet nur auf den 16
+  PMR446- und 6 Freenet-Kanälen, nur FM schmal und mit begrenzter Leistung (Prozent des kalibrierten
+  „Niedrig“-Bias, je Dienst einstellbar). Die Statuszeile zeigt dann „FF“. Nur analog: DMR kann das RT-890 nicht.
 - **APRS-Empfang** (nur Variante APRS): Bell 202 direkt über den Funkchip BK4819. Erkannt werden Positionen, Mic-E,
   Objekte, Status und Nachrichten. Die Laufschrift läuft im zweiten VFO-Feld, die Liste zeigt die letzten 12 Stationen.
 
@@ -66,6 +69,12 @@
   mit einem Klick.
 - **Firmware flashen:** Du wählst die Variante und die Quelle: die mitgelieferte Firmware, das neueste GitHub-Release
   (mit SHA-256-Prüfung) oder eine eigene Datei. Vor dem Schreiben prüft die CPS Größe, Stack-Zeiger und Startvektor.
+- **Funkmodus und Grundeinstellungen:** AFU/Freifunk mit Leistungsgrenzen umschalten. Alle Einstellungen außer den
+  Kanälen unter einem Namen sichern, auf andere Codeplugs übernehmen, als Datei austauschen und als Vorgabe für neue
+  Codeplugs festlegen.
+- **Bandplan, Frequenzpläne, RepeaterMap:** Bandplan nach IARU Region 1 eingebaut, eigene Pläne als CSV/JSON. Die
+  Kanalliste zeigt das Segment jeder Sendefrequenz. Kanallisten als CSV oder CHIRP-CSV ein- und ausgeben. FM-Relais
+  aus repeatermap.de im Umkreis deines Locators übernehmen (online mit API-Token oder aus einer Datei).
 - **SPI-Backup** der 4 MB mit Prüfsummen-Datei.
 - **Verschlüsselte Datenbank** (SQLite3MultipleCiphers, ChaCha20-Poly1305) für Projekte, Einstellungen und Protokoll.
   Das Salz legt ein Schritt-für-Schritt-Assistent an, ein Passwort ist optional.
@@ -78,8 +87,12 @@
   <img src="docs/screenshots/cps/flash.png" width="49%" alt="CPS: Firmware flashen">
 </p>
 <p align="center">
-  <img src="docs/screenshots/cps/home.png" width="49%" alt="CPS: Übersicht">
-  <img src="docs/screenshots/cps/general.png" width="49%" alt="CPS: Allgemein">
+  <img src="docs/screenshots/cps/radiomode.png" width="49%" alt="CPS: Funkmodus AFU/Freifunk">
+  <img src="docs/screenshots/cps/repeatermap.png" width="49%" alt="CPS: RepeaterMap-Import">
+</p>
+<p align="center">
+  <img src="docs/screenshots/cps/presets.png" width="49%" alt="CPS: Grundeinstellungen">
+  <img src="docs/screenshots/cps/bandplan.png" width="49%" alt="CPS: Bandplan">
 </p>
 
 ## Download und Installation

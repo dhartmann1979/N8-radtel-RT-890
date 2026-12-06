@@ -29,6 +29,13 @@ N8-radtel-RT-890 steht unter der Apache License 2.0 ([LICENSE](LICENSE)). Dateie
 | crypto, http, path_provider | Dart- und Flutter-Team | BSD-3-Clause |
 | file_picker | Miguel Ruivo | MIT |
 
+## Daten
+
+| Daten | Herkunft | Hinweis |
+|---|---|---|
+| Relaisliste (nur wenn du sie lädst) | [repeatermap.de](https://repeatermap.de) | Nutzung nach den Bedingungen von RepeaterMap; API-Token beim Betreiber |
+| Eingebauter Bandplan (`cps/lib/src/plans.dart`) | vereinfacht nach dem IARU-Region-1-Bandplan | ohne Gewähr; eigener Plan importierbar |
+
 ## Python-Flasher
 
 Python (PSF-Lizenz), pyserial (BSD-3-Clause), Tk/Tcl (BSD-artig).

@@ -3,6 +3,71 @@
 Alle Versionen von N8-radtel-RT-890 (Firmware N8-RT-890 und N8 RT-890 CPS). Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [0.3.0] – 2026-12-06
+
+Funkmodus AFU/Freifunk in Firmware und CPS, dazu Grundeinstellungen, Bandplan, Frequenzpläne und RepeaterMap-Import
+in der CPS. Umgesetzt ist nur, was die Hardware kann: Das RT-890 sendet nur analog (Funkchip BK4819). DMR gibt es auf
+diesem Gerät in keinem Modus, und die Ausgangsleistung lässt sich nur über den Bias der Endstufe begrenzen, nicht in
+Milliwatt messen.
+
+### Firmware: Funkmodus AFU / Freifunk
+
+- **Neuer Menüpunkt** *Menü › 0 System › Funkmodus*: **AFU** oder **Freifunk**. Er steht als erster Eintrag in der
+  Gruppe System bzw. System+APRS.
+- **AFU** (Amateurfunk): Senden wie bisher. Es gibt keine zusätzliche Sperre, die Leistung ist Hoch oder Niedrig.
+- **Freifunk:** Senden nur auf den 16 PMR446-Kanälen (446,00625 MHz + n × 12,5 kHz) und den 6 Freenet-Kanälen
+  (149,0250 / 149,0375 / 149,0500 / 149,0875 / 149,1000 / 149,1125 MHz), nur FM schmal. Geprüft wird die Frequenz,
+  die wirklich gesendet würde, also auch mit Relaisablage und Relaismodus. Alles andere bleibt Empfang. Die Prüfung
+  sitzt an der einzigen Stelle, über die jede Aussendung läuft (PTT, VOX, Töne, Alarm).
+- **Leistungsgrenze:** Im Freifunk startet die Endstufe immer vom kalibrierten „Niedrig“-Bias und wird je Dienst in
+  Prozent davon begrenzt. Vorgabe ist PMR446 50 %, Freenet 100 %, einstellbar in der CPS (1–100 %). Das RT-890 misst
+  seine Ausgangsleistung nicht. Die passenden Prozentwerte für ≤ 500 mW (PMR446) bzw. ≤ 1 W (Freenet) ermittelst du
+  einmal mit einem Leistungsmesser.
+- **Anzeige:** Die Statuszeile zeigt „FF“, am VFO steht ein blaues **F** statt H/L. Wird eine Aussendung verweigert,
+  wird das F rot.
+- **Speicherung:** im erweiterten Einstellungsbereich (0x1C–0x1F) mit eigener Kennung. Ein Gerät ohne diese Felder
+  oder mit leerem Flash startet immer im AFU-Modus, nie gesperrt.
+- **Test am PC** (`tests/freifunk_host`): alle Kanäle, Nachbarfrequenzen, Amateurfunk-Frequenzen, Leistungsgrenzen
+  und ungültige Werte. Läuft in der CI mit.
+- **APRS-Variante ohne AM-Fix:** Damit der Funkmodus in den 59-KB-Flash passt, fehlt der APRS-Variante jetzt die
+  AM-Regelung für starke Signale (Flugfunk). Die Standard-Variante hat sie weiter.
+
+### CPS: Funkmodus und Grundeinstellungen
+
+- **Codeplug › Funkmodus AFU/Freifunk:** Umschalten, Leistungsgrenzen je Dienst als Schieberegler, Übersicht, wie
+  viele Kanäle im Freifunk senden dürfen, und rechtliche Hinweise.
+- **Kanalliste:** Im Freifunk steht bei jedem Kanal, auf dem die Firmware nicht senden lässt, „nur RX (Freifunk)“.
+- **Codeplug › Grundeinstellungen:** alle Einstellungen außer den Kanälen unter einem Namen sichern (verschlüsselt in
+  der Datenbank). Übernehmen in den geladenen Codeplug lässt die Kanäle unberührt. Export und Import als
+  `.n8preset`-Datei. Eine Voreinstellung lässt sich per Stern zur Vorgabe für jeden neuen Codeplug machen.
+
+### CPS: Bandplan, Frequenzpläne, RepeaterMap (neue Gruppe „Pläne & Import“)
+
+- **Bandplan:** vereinfachter Bandplan nach IARU Region 1 für 2 m und 70 cm eingebaut, dazu PMR446 und Freenet. Die
+  Kanalliste hat eine neue Spalte „Bandplan (TX)“ mit dem Segment jeder Sendefrequenz. 2-m- und 70-cm-Frequenzen
+  außerhalb eines Segments werden gelb markiert. Ein eigener Plan lässt sich als CSV (`von_mhz;bis_mhz;nutzung;hinweis`)
+  oder JSON importieren, wird gespeichert und als CSV exportiert.
+- **Frequenzpläne (CSV):** Kanallisten importieren, im eigenen CSV-Format oder als CHIRP-CSV (Ablage, Tone/TSQL, DTCS
+  mit Polarität, NFM = schmal). Digitale Einträge (DMR, D-STAR, C4FM) werden übersprungen und mit Zeilennummer
+  aufgelistet, ebenso fehlerhafte Zeilen. Doppelte Frequenzen werden nicht noch einmal eingetragen. Optional werden
+  die Kanäle vorher geleert. Export aller Kanäle als CSV.
+- **RepeaterMap:** Relais von repeatermap.de online laden (mit API-Token, den der Betreiber auf Anfrage vergibt; er
+  wird verschlüsselt gespeichert) oder aus einer JSON-Datei. Filter: eigener Locator (aus dem APRS-Standort
+  vorbelegt), Umkreis 10–300 km, 2 m / 70 cm. Angezeigt werden nur FM-Relais, sortiert nach Entfernung. Angehakte
+  Relais werden zu Kanälen: Rufzeichen als Name, Ablage, Subton beim Senden, wahlweise schmal.
+
+### Behoben
+
+- **Freenet-Frequenzen in der CPS:** *Freifunk-Kanäle* legte Freenet im 6,25-kHz-Raster an (149,025–149,05625 MHz)
+  statt auf den echten Kanälen 149,0250 / 149,0375 / 149,0500 / 149,0875 / 149,1000 / 149,1125 MHz. Ein Test prüft
+  jetzt, dass CPS und Firmware dieselbe Liste verwenden.
+
+### Doku
+
+- Handbuch: neue Kapitel 10 (Funkmodus AFU/Freifunk) und 11 (Grundeinstellungen, Bandplan, Frequenzpläne,
+  RepeaterMap), Fehlersuche ergänzt. README, Datenschutz (RepeaterMap) und Lizenzhinweise sind aktualisiert. Neue
+  Bildschirmfotos: Funkmodus am Gerät, Gruppe System und fünf neue CPS-Seiten.
+
 ## [0.2.2] – 2026-12-04
 
 Erste Rückmeldung vom echten RT-890: Iconset neu, Startlogo, und das Menü wird nicht mehr übermalt.
